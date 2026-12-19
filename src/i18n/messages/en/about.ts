@@ -3,7 +3,7 @@ import type { AboutMessages } from '../zh/about'
 export const about: AboutMessages = {
   eyebrow: 'About',
   title: 'About',
-  lead: 'Namori Diary collects the hand-drawn diary illustrations Namori (@namoridane) posts on Instagram, with dates, characters, tags and translations organised for browsing, searching and study.',
+  lead: 'Explore Namori’s Instagram diary (@namoridane) by date, character or tag. Other artwork collects illustrations, comics and photos from X, Pixiv, note, Threads, Namori’s former site and more.',
   findMe: 'Find me',
   links: {
     github: { label: 'GitHub profile', desc: 'Account and day-to-day updates' },
@@ -13,7 +13,8 @@ export const about: AboutMessages = {
     wechat: {
       label: 'WeChat official account · @PayapayaYa',
       desc: 'Update notices and behind-the-scenes notes',
-      hint: 'Hover or click to show the QR code',
+      hint: 'View QR code',
+      openImage: 'Open full-size QR code',
       qrAlt: 'QR code for the PayapayaYa WeChat official account',
     },
   },
@@ -21,10 +22,11 @@ export const about: AboutMessages = {
     title: 'Site information',
     version: 'Version',
     buildTime: 'Build time',
-    works: 'Artworks',
-    years: 'Years covered',
-    characters: 'Characters',
-    tags: 'Tags',
-    note: 'Data comes from public Instagram posts and is provided for browsing, learning and sketching reference.',
+    works: 'Diary pages',
+    years: 'Diary years',
+    characters: 'Diary characters',
+    tags: 'Diary tags',
+    sources: 'Archive sources',
+    note: 'The diary comes from Instagram. Open any other artwork for its sources and date information. This collection is for browsing, study and drawing practice.',
   },
 }

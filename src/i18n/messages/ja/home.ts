@@ -2,13 +2,11 @@ import type { HomeMessages } from '../zh/home'
 
 export const home: HomeMessages = {
   hero: {
-    eyebrow: 'Namori Diary · 2021 — 2025',
-    srTitle: 'Namori Diary · ',
-    title: '毎日を、1ページの絵に。',
-    lead: 'Namori 先生が Instagram に投稿した手描き日記 {count} 枚を収録。カレンダーからめくったり、キャラクターや場面で整理したり、模写の分解や登場人物を書き留めることもできます。',
+    eyebrow: 'なもり  ·  Namori Diary',
+    title: 'なもりの絵日記とイラスト',
+    lead: 'なもり先生が Instagram で公開した手描きの絵日記 {count} 枚と、X、Pixiv、note、Threads などで発表したイラストや漫画、写真 {archiveCount} 枚を集めました。',
     startReading: 'めくりはじめる',
     openCalendar: 'カレンダーを見る',
-    openGallery: 'ギャラリーへ',
   },
   daily: {
     label: '今日の1枚',
@@ -26,10 +24,11 @@ export const home: HomeMessages = {
     localHintAfterDev: '）を実行すると索引と派生画像が作られます。注釈は現在のデータセット版に紐づき、データを差し替えると古い記録は無効になります。',
   },
   stats: {
-    total: '総枚数',
-    totalHint: '画像内の日記日付で整理、絵日記以外は除外済み',
-    years: '収録年',
-    tagged: 'タグ付け済み',
+    archiveHint: 'イラスト・漫画・写真',
+    total: '絵日記',
+    totalHint: 'Instagram より',
+    years: '絵日記の収録年',
+    tagged: 'タグ付きの絵日記',
     taggedHint: '全 {count} 個のタグ、{uses} 回使用',
     pending: '日付未校正',
     pendingHint: '{count} 枚確認済み',
@@ -37,8 +36,8 @@ export const home: HomeMessages = {
     collectionsHint: '模写参考 / 場面分け',
   },
   years: {
-    title: '年別の収録数',
-    viewStats: '統計を見る',
+    title: '年別の絵日記',
+    viewStats: '絵日記の統計を見る',
     barTitle: '{year} · {count} 枚',
   },
   topTags: {
@@ -47,9 +46,10 @@ export const home: HomeMessages = {
   },
   quick: {
     title: 'クイックアクセス',
-    calendar: { title: 'カレンダー', desc: '月ごとに毎日何を描いたか見る' },
-    gallery: { title: 'ギャラリー', desc: '無限スクロールで眺めてまとめて整理' },
-    characters: { title: 'キャラクター図鑑', desc: '人物ごとにまとめた登場作品' },
+    calendar: { title: '絵日記カレンダー', desc: '月ごとの絵日記を見る' },
+    gallery: { title: '絵日記ギャラリー', desc: '日付やタグから絵日記を探す' },
+    archive: { title: 'その他の作品', desc: '掲載元・年・種類で絞り込む' },
+    characters: { title: '絵日記のキャラクター', desc: '登場する絵日記を人物ごとに見る' },
     review: { title: '日付の校正', desc: '手書きの日付と投稿日を照合' },
     collections: { title: 'コレクション', desc: 'お気に入りを同じ冊子に' },
   },

@@ -1,0 +1,80 @@
+.site-footer .site-footer-wechat {
+  position: relative;
+  max-width: 100%;
+  padding: 0;
+  white-space: normal;
+  text-align: left;
+}
+
+.site-footer-wechat > svg {
+  flex: none;
+}
+
+.site-footer-wechat .about-qr {
+  width: 202px;
+  max-width: calc(100% + 24px);
+}
+
+.site-footer-wechat .about-qr img {
+  height: auto;
+}
+
+/* 预览和触发按钮之间也能停留鼠标，方便移动到二维码上。 */
+.about-qr::after {
+  content: '';
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 12px;
+}
+
+.about-link-wechat .about-link-hint {
+  color: var(--ink-2);
+}
+
+.about-link .about-link-label {
+  overflow-wrap: anywhere;
+}
+
+.wechat-qr-full {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto env(safe-area-inset-bottom);
+  color: var(--accent-deep);
+  font-size: 13px;
+  cursor: zoom-in;
+}
+
+.wechat-qr-full img {
+  width: 380px;
+  width: min(380px, max(160px, 100dvh - 186px));
+  height: auto;
+  padding: 10px;
+  background: #fff;
+  border-radius: 10px;
+}
+
+.wechat-qr-full span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.wechat-qr-full:hover span {
+  text-decoration: underline;
+}
+
+@media (pointer: coarse) {
+  .site-footer .site-footer-link {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 380px) {
+  .about-link-wechat .about-link-hint {
+    display: none;
+  }
+}

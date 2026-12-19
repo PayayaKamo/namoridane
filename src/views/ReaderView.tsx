@@ -1,230 +1,441 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import type { Route } from '../lib/router'
-import { navigate } from '../lib/router'
+import { navigate, type Route } from '../lib/router'
 import { useStore } from '../state/store'
 import { Icon } from '../components/Icon'
 import { formatFullDate, weekdayLabel } from '../lib/dates'
 import { IS_PUBLIC } from '../lib/appMode'
-import { useI18n } from '../i18n'
+import { useI18n, type MessageKey } from '../i18n'
+import {
+  archiveFilters,
+  archiveRows,
+  mediaUrl,
+  prepareWorks,
+  useArchiveWorks,
+} from '../lib/archive'
+import {
+  archiveReturnPath,
+  diaryStartIndex,
+  readerKeyTarget,
+  readerPath,
+  readerScope,
+  swipeStep,
+  type ReaderScope,
+} from '../lib/reader'
+import '../styles-reader.css'
 
 const BASE = import.meta.env.BASE_URL
-const SCOPE_KEY = 'namori.reader.scope'
-
-type Scope = 'all' | 'diary'
-
-const dateValue = (iso: string) => {
-  const time = Date.parse(iso)
-  return Number.isNaN(time) ? 0 : time
-}
 
 export function ReaderView({ route }: { route: Route }) {
-  const { items, confirmedDiaryItems, getDate, annotations, toggleFavorite, notify } = useStore()
+  const { notify } = useStore()
   const { t } = useI18n()
-  const [scope, setScope] = useState<Scope>(() => (localStorage.getItem(SCOPE_KEY) === 'all' ? 'all' : 'diary'))
-  const ordered = useMemo(() => {
-    const pool = scope === 'diary' ? confirmedDiaryItems : items
-    return [...pool].sort((a, b) => getDate(a).iso.localeCompare(getDate(b).iso) || a.postIndex - b.postIndex)
-  }, [scope, items, confirmedDiaryItems, getDate])
-  const startId = route.query.get('start')
-  const [index, setIndex] = useState(() => {
-    const startItem = startId ? items.find((i) => i.id === startId) : undefined
-    if (!startItem) return 0
-    const found = ordered.findIndex((i) => i.id === startId)
-    if (found >= 0) return found
-    // 指定条目不在当前范围（例如默认只看绘日记）时，定位到日期最近的一条
-    const target = dateValue(getDate(startItem).iso)
-    let best = 0
-    let bestDistance = Infinity
-    ordered.forEach((entry, position) => {
-      const distance = Math.abs(dateValue(getDate(entry).iso) - target)
-      if (distance < bestDistance) {
-        bestDistance = distance
-        best = position
-      }
-    })
-    return best
-  })
-  const [loadedId, setLoadedId] = useState<string | null>(null)
-  const [chrome, setChrome] = useState(true)
-  const shellRef = useRef<HTMLDivElement>(null)
-
-  const item = ordered[index]
-  const date = item ? getDate(item) : null
-  const ann = item ? annotations[item.id] : undefined
+  const scope = readerScope(route.query, IS_PUBLIC)
+  const section = scope === 'archive' ? 'archive' : 'diary'
+  const saved = useRef({ diary: readerPath('diary'), archive: readerPath('archive') })
+  const shell = useRef<HTMLDivElement>(null)
+  const [fullscreen, setFullscreen] = useState(false)
 
   useEffect(() => {
-    if (ordered[index + 1]) {
-      const img = new Image()
-      img.src = `${BASE}${ordered[index + 1].large}`
-    }
-  }, [index, ordered])
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      const target = e.target as HTMLElement
-      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(target?.tagName)) return
-      if (e.key === 'ArrowLeft') {
-        e.preventDefault()
-        setIndex((i) => Math.max(0, i - 1))
-      } else if (e.key === 'ArrowRight') {
-        e.preventDefault()
-        setIndex((i) => Math.min(ordered.length - 1, i + 1))
-      } else if (e.key.toLowerCase() === 'f' && item) {
-        toggleFavorite([item.id])
-      }
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [ordered.length, item, toggleFavorite])
-
-  // 鼠标静止 3 秒后淡出控制条
-  useEffect(() => {
-    let timer = window.setTimeout(() => setChrome(false), 3200)
-    const onMove = () => {
-      setChrome(true)
-      window.clearTimeout(timer)
-      timer = window.setTimeout(() => setChrome(false), 3200)
-    }
-    window.addEventListener('mousemove', onMove)
-    return () => {
-      window.clearTimeout(timer)
-      window.removeEventListener('mousemove', onMove)
-    }
+    window.scrollTo(0, 0)
+    const sync = () => setFullscreen(document.fullscreenElement === shell.current)
+    document.addEventListener('fullscreenchange', sync)
+    return () => document.removeEventListener('fullscreenchange', sync)
   }, [])
-
-  if (!item || !date) {
-    return (
-      <div className="reader-empty">
-        <p>{IS_PUBLIC ? t('browse.reader.emptyPublic') : t('browse.reader.empty')}</p>
-        <button className="btn" onClick={() => navigate(IS_PUBLIC ? '/' : '/gallery')}>
-          {IS_PUBLIC ? t('browse.reader.backHome') : t('browse.reader.goGallery')}
-        </button>
-      </div>
-    )
-  }
 
   const toggleFullscreen = async () => {
     try {
       if (document.fullscreenElement) await document.exitFullscreen()
-      else await shellRef.current?.requestFullscreen()
+      else await shell.current?.requestFullscreen()
     } catch {
       notify(t('browse.reader.fullscreenUnsupported'), 'default')
     }
   }
 
-  // 切换范围时保留当前作品；若被过滤掉，则定位到日期最近的可用作品
-  const switchScope = (next: Scope) => {
-    if (next === scope) return
-    localStorage.setItem(SCOPE_KEY, next)
-    const current = ordered[index]
-    const pool = next === 'diary' ? confirmedDiaryItems : items
-    const nextOrdered = [...pool].sort(
-      (a, b) => getDate(a).iso.localeCompare(getDate(b).iso) || a.postIndex - b.postIndex,
-    )
-    let nextIndex = 0
-    if (current) {
-      const found = nextOrdered.findIndex((entry) => entry.id === current.id)
-      if (found >= 0) {
-        nextIndex = found
-      } else {
-        const target = dateValue(getDate(current).iso)
-        let bestDist = Infinity
-        nextOrdered.forEach((entry, position) => {
-          const dist = Math.abs(dateValue(getDate(entry).iso) - target)
-          if (dist < bestDist) {
-            bestDist = dist
-            nextIndex = position
-          }
-        })
-      }
-    }
-    setIndex(nextIndex)
-    setScope(next)
+  const switchSection = (next: 'archive' | 'diary') => {
+    if (section === next) return
+    saved.current[section] = readerPath(scope, route.query.get('start'), route.query)
+    navigate(saved.current[next])
   }
 
-  const loaded = loadedId === item.id
+  const fullscreenLabel = t(
+    fullscreen ? 'browse.reader.exitFullscreen' : 'browse.reader.fullscreen',
+  )
+  return (
+    <div className="reader reader-book" ref={shell}>
+      <div className="book-tools">
+        <div className="reader-scope" role="group" aria-label={t('browse.reader.scopeAria')}>
+          {(['diary', 'archive'] as const).map((value) => (
+            <button
+              key={value}
+              className={section === value ? 'active' : ''}
+              aria-pressed={section === value}
+              onClick={() => switchSection(value)}
+            >
+              <Icon name={value === 'diary' ? 'book' : 'layers'} size={15} />
+              {t(value === 'diary' ? 'browse.reader.scopeDiary' : 'browse.reader.scopeArchive')}
+            </button>
+          ))}
+        </div>
+        {!IS_PUBLIC && section === 'diary' && (
+          <label className="book-all">
+            <input
+              type="checkbox"
+              checked={scope === 'all'}
+              onChange={(e) =>
+                navigate(
+                  readerPath(e.target.checked ? 'all' : 'diary', route.query.get('start')),
+                  true,
+                )
+              }
+            />
+            {t('common.all')}
+          </label>
+        )}
+        <span className="book-hint">{t('browse.reader.hint')}</span>
+        <button
+          className="icon-btn"
+          onClick={toggleFullscreen}
+          title={fullscreenLabel}
+          aria-label={fullscreenLabel}
+        >
+          <Icon name={fullscreen ? 'shrink' : 'expand'} size={18} />
+        </button>
+      </div>
+      {scope === 'archive' ? (
+        <ArchiveReader query={route.query} />
+      ) : (
+        <DiaryReader query={route.query} scope={scope} />
+      )}
+    </div>
+  )
+}
+
+function DiaryReader({
+  query,
+  scope,
+}: {
+  query: URLSearchParams
+  scope: Exclude<ReaderScope, 'archive'>
+}) {
+  const { items, confirmedDiaryItems, itemMap, getDate, annotations, toggleFavorite } = useStore()
+  const { t } = useI18n()
+  const pool = IS_PUBLIC || scope === 'all' ? items : confirmedDiaryItems
+  const ordered = useMemo(
+    () =>
+      [...pool].sort(
+        (a, b) => getDate(a).iso.localeCompare(getDate(b).iso) || a.postIndex - b.postIndex,
+      ),
+    [pool, getDate],
+  )
+  const index = diaryStartIndex(ordered, itemMap.get(query.get('start') ?? ''), getDate)
+  const item = ordered[index]
+  if (!item)
+    return (
+      <div className="book-message">
+        <p>{t(IS_PUBLIC ? 'browse.reader.emptyPublic' : 'browse.reader.empty')}</p>
+        <button className="btn" onClick={() => navigate(IS_PUBLIC ? '/' : '/gallery/')}>
+          {t(IS_PUBLIC ? 'browse.reader.backHome' : 'browse.reader.goGallery')}
+        </button>
+      </div>
+    )
+
+  const date = getDate(item)
+  const next = ordered[index + 1]
+  return (
+    <Pages
+      index={index}
+      total={ordered.length}
+      move={(n) => navigate(readerPath(scope, ordered[n].id), true)}
+      src={BASE + item.large}
+      preload={next && BASE + next.large}
+      alt={t('browse.reader.imageAlt', { date: date.iso || t('common.dateUnknown') })}
+      title={formatFullDate(date.iso)}
+      subtitle={[
+        weekdayLabel(date.iso),
+        t('browse.reader.published', { date: formatFullDate(item.publishedAt) }),
+      ]
+        .filter(Boolean)
+        .join(' · ')}
+      detailPath={`/item/${encodeURIComponent(item.id)}/`}
+      exitPath="/gallery/"
+      exitLabel={t('browse.reader.exit')}
+      favorite={annotations[item.id]?.favorite}
+      onFavorite={IS_PUBLIC ? undefined : () => toggleFavorite([item.id])}
+    />
+  )
+}
+
+function ArchiveReader({ query }: { query: URLSearchParams }) {
+  const { t } = useI18n()
+  const { works, failed, retry } = useArchiveWorks()
+  const prepared = useMemo(() => works && prepareWorks(works), [works])
+  const { site, category, year, q, ascending } = archiveFilters(query)
+  const rows = useMemo(
+    () => (prepared ? archiveRows(prepared, { site, category, year, q, ascending }) : []),
+    [prepared, site, category, year, q, ascending],
+  )
+  const start = query.get('start')
+  const index = start
+    ? Math.max(
+        0,
+        rows.findIndex((row) => row.work.id === start),
+      )
+    : 0
+  const current = rows[index]
+  if (!current)
+    return (
+      <div className="book-message" role="status">
+        <p>{t(failed ? 'archive.failed' : works ? 'archive.none' : 'common.loading')}</p>
+        {failed && (
+          <button className="btn" onClick={retry}>
+            {t('archive.retry')}
+          </button>
+        )}
+        <button className="btn btn-ghost" onClick={() => navigate(archiveReturnPath(query))}>
+          {t('browse.reader.backArchive')}
+        </button>
+      </div>
+    )
+
+  const { work, source } = current
+  const sourceName = source.site === 'Website' ? t('archive.Website') : source.site
+  const title = source.title || t(('archive.categories.' + source.category) as MessageKey)
+  const subtitle = [
+    sourceName,
+    source.date || t('archive.unknown'),
+    source.basis && t(('archive.' + source.basis) as MessageKey),
+    source.count &&
+      (source.part
+        ? t('archive.part', { n: source.part, count: source.count })
+        : t('archive.partUnknown', { count: source.count })),
+  ]
+    .filter(Boolean)
+    .join(' · ')
+  const next = rows[index + 1]
+  return (
+    <Pages
+      index={index}
+      total={rows.length}
+      move={(n) => navigate(readerPath('archive', rows[n].work.id, query), true)}
+      src={mediaUrl(work, true)}
+      preload={next && mediaUrl(next.work, true)}
+      alt={`${title} · ${subtitle}`}
+      title={title}
+      subtitle={subtitle}
+      detailPath={archiveReturnPath(query, index, work.id, true)}
+      exitPath={archiveReturnPath(query, index, work.id)}
+      exitLabel={t('browse.reader.backArchive')}
+    />
+  )
+}
+
+interface PageProps {
+  index: number
+  total: number
+  move: (position: number) => void
+  src: string
+  preload?: string
+  alt: string
+  title: string
+  subtitle: string
+  detailPath: string
+  exitPath: string
+  exitLabel: string
+  favorite?: boolean
+  onFavorite?: () => void
+}
+
+function Pages({
+  index,
+  total,
+  move,
+  src,
+  preload,
+  alt,
+  title,
+  subtitle,
+  detailPath,
+  exitPath,
+  exitLabel,
+  favorite,
+  onFavorite,
+}: PageProps) {
+  const { t } = useI18n()
+  const touch = useRef<{ x: number; y: number } | null>(null)
+  const go = (position: number) => {
+    if (position >= 0 && position < total && position !== index) move(position)
+  }
+  useEffect(() => {
+    if (preload) {
+      const image = new Image()
+      image.src = preload
+    }
+  }, [preload])
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || e.altKey || e.metaKey || e.ctrlKey || e.shiftKey) return
+      const target = e.target as HTMLElement | null
+      if (target?.isContentEditable || target?.closest?.('input, textarea, select, dialog')) return
+      if (document.querySelector('dialog[open], [aria-modal="true"]')) return
+      if (e.key.toLowerCase() === 'f' && !e.repeat) onFavorite?.()
+      if (e.key.toLowerCase() === 'r' && !e.repeat) {
+        const random = Math.floor(Math.random() * total)
+        if (random !== index) move(random)
+        return
+      }
+      const next = readerKeyTarget(e.key, index, total)
+      if (next === null) return
+      e.preventDefault()
+      if (next !== index) move(next)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [index, total, move, onFavorite])
 
   return (
-    <div className={`reader${chrome ? '' : ' chrome-hidden'}`} ref={shellRef}>
-      <div className="reader-chrome reader-top">
-        <button className="btn btn-ghost btn-sm" onClick={() => navigate('/gallery')}>
-          <Icon name="close" size={14} />
-          {t('browse.reader.exit')}
-        </button>
-        <div className="reader-progress">
-          <div className="reader-progress-fill" style={{ width: `${((index + 1) / ordered.length) * 100}%` }} />
-        </div>
-        <div className="reader-scope" role="tablist" aria-label={t('browse.reader.scopeAria')}>
-          <button
-            className={scope === 'all' ? 'active' : ''}
-            onClick={() => switchScope('all')}
-            role="tab"
-            aria-selected={scope === 'all'}
-          >
-            {t('common.all')}
-          </button>
-          <button
-            className={scope === 'diary' ? 'active' : ''}
-            onClick={() => switchScope('diary')}
-            role="tab"
-            aria-selected={scope === 'diary'}
-          >
-            {t('browse.reader.scopeDiary')}
-          </button>
-        </div>
-        <span className="num reader-count">
-          {index + 1} / {ordered.length}
-        </span>
-        <button className="icon-btn" onClick={() => toggleFavorite([item.id])} title={t('browse.reader.favorite')}>
-          <Icon name={ann?.favorite ? 'heartFill' : 'heart'} size={17} />
-        </button>
-        <button className="icon-btn" onClick={toggleFullscreen} title={t('browse.reader.fullscreen')}>
-          <Icon name="expand" size={17} />
-        </button>
-      </div>
-
-      <button
-        className="reader-nav left"
-        onClick={() => setIndex((i) => Math.max(0, i - 1))}
-        disabled={index === 0}
-        aria-label={t('browse.reader.prevPage')}
+    <>
+      <div
+        className="book-stage"
+        onTouchStart={(e) => {
+          const p = e.touches[0]
+          touch.current = e.touches.length === 1 ? { x: p.clientX, y: p.clientY } : null
+        }}
+        onTouchCancel={() => {
+          touch.current = null
+        }}
+        onTouchEnd={(e) => {
+          const start = touch.current
+          touch.current = null
+          if (!start || e.touches.length || (window.visualViewport?.scale ?? 1) > 1) return
+          const p = e.changedTouches[0]
+          go(index + swipeStep(p.clientX - start.x, p.clientY - start.y))
+        }}
       >
-        <Icon name="left" size={22} />
-      </button>
-
-      <div className="reader-page">
-        <div className="reader-frame" style={{ background: item.color }}>
-          {!loaded && <div className="skeleton media-skeleton" />}
-          <img
-            key={item.id}
-            src={`${BASE}${item.large}`}
-            alt={t('browse.reader.imageAlt', { date: date.iso })}
-            onLoad={() => setLoadedId(item.id)}
-            style={{ opacity: loaded ? 1 : 0 }}
-            loading="eager"
-          />
-        </div>
+        <PageImage key={src} src={src} alt={alt} />
       </div>
-
-      <button
-        className="reader-nav right"
-        onClick={() => setIndex((i) => Math.min(ordered.length - 1, i + 1))}
-        disabled={index === ordered.length - 1}
-        aria-label={t('browse.reader.nextPage')}
-      >
-        <Icon name="right" size={22} />
-      </button>
-
-      <div className="reader-chrome reader-bottom">
-        <div className="reader-date">
-          <span className="hand">{t('common.monthDay', { month: date.month, day: date.day })}</span>
-          <span className="num">{date.year}</span>
-          <span className="faint">
-            {weekdayLabel(date.iso)} · {t('browse.reader.published', { date: formatFullDate(item.publishedAt) })}
-          </span>
+      <div className="book-caption">
+        <div className="book-meta" aria-live="polite" aria-atomic="true">
+          <strong title={title}>{title}</strong>
+          <span title={subtitle}>{subtitle}</span>
         </div>
-        <div className="reader-hint faint">{t('browse.reader.hint')}</div>
+        {onFavorite && (
+          <button
+            className="icon-btn"
+            onClick={onFavorite}
+            title={t('browse.reader.favorite')}
+            aria-label={t('browse.reader.favorite')}
+            aria-pressed={!!favorite}
+          >
+            <Icon name={favorite ? 'heartFill' : 'heart'} size={17} />
+          </button>
+        )}
+        <button className="btn btn-ghost btn-sm" onClick={() => navigate(detailPath)}>
+          <Icon name="info" size={15} />
+          {t('browse.reader.details')}
+        </button>
+        <button
+          className="btn btn-ghost btn-sm book-exit"
+          onClick={() => navigate(exitPath)}
+          title={exitLabel}
+          aria-label={exitLabel}
+        >
+          <Icon name="close" size={16} />
+          <span>{exitLabel}</span>
+        </button>
       </div>
-    </div>
+      <div className="book-controls">
+        <button
+          className="icon-btn"
+          onClick={() => go(index - 1)}
+          disabled={index === 0}
+          aria-label={t('browse.reader.prevPage')}
+        >
+          <Icon name="left" size={20} />
+        </button>
+        <Seek index={index} total={total} move={go} />
+        <button
+          className="icon-btn"
+          onClick={() => go(index + 1)}
+          disabled={index === total - 1}
+          aria-label={t('browse.reader.nextPage')}
+        >
+          <Icon name="right" size={20} />
+        </button>
+      </div>
+    </>
+  )
+}
+
+function PageImage({ src, alt }: { src: string; alt: string }) {
+  const { t } = useI18n()
+  const [state, setState] = useState<'loading' | 'loaded' | 'failed'>('loading')
+  if (state === 'failed')
+    return (
+      <div className="book-message">
+        <p>{t('browse.reader.imageFailed')}</p>
+        <button className="btn" onClick={() => setState('loading')}>
+          {t('archive.retry')}
+        </button>
+      </div>
+    )
+  return (
+    <>
+      {state === 'loading' && (
+        <span className="spinner" role="status" aria-label={t('common.loading')} />
+      )}
+      <img
+        src={src}
+        alt={alt}
+        draggable={false}
+        onLoad={() => setState('loaded')}
+        onError={() => setState('failed')}
+        style={{ opacity: state === 'loaded' ? 1 : 0 }}
+      />
+    </>
+  )
+}
+
+// Preview the target number while scrubbing, then fetch just the chosen image.
+function Seek({ index, total, move }: Pick<PageProps, 'index' | 'total' | 'move'>) {
+  const { t } = useI18n()
+  const [preview, setPreview] = useState<number | null>(null)
+  const dragging = useRef(false)
+  const commit = (value: number) => {
+    dragging.current = false
+    setPreview(null)
+    move(value)
+  }
+  return (
+    <>
+      <input
+        className="book-seek"
+        type="range"
+        min={1}
+        max={total}
+        disabled={total < 2}
+        value={(preview ?? index) + 1}
+        aria-label={t('browse.reader.progress')}
+        onPointerDown={(e) => {
+          dragging.current = true
+          e.currentTarget.setPointerCapture(e.pointerId)
+        }}
+        onPointerUp={(e) => commit(e.currentTarget.valueAsNumber - 1)}
+        onPointerCancel={() => {
+          dragging.current = false
+          setPreview(null)
+        }}
+        onBlur={(e) => {
+          if (dragging.current) commit(e.currentTarget.valueAsNumber - 1)
+        }}
+        onChange={(e) => {
+          const n = e.currentTarget.valueAsNumber - 1
+          if (dragging.current) setPreview(n)
+          else move(n)
+        }}
+      />
+      <span className="reader-count num">
+        {(preview ?? index) + 1} / {total}
+      </span>
+    </>
   )
 }

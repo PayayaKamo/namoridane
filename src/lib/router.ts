@@ -116,8 +116,13 @@ export function navigate(path: string, replace = false): void {
   const target = pathToUrl(path)
   if (path.startsWith('/item/')) rememberView()
   if (`${window.location.pathname}${window.location.search}${window.location.hash}` === target) return
+  const from = parsePath(currentPath()).name
+  const to = parsePath(path).name
   if (replace) history.replaceState(history.state, '', target)
   else history.pushState(history.state, '', target)
+  // Changing sections should not carry a long gallery's scroll offset into the next page.
+  // Keep filters, native history restoration and the diary detail overlay in place.
+  if (from !== to && from !== 'item' && to !== 'item') window.scrollTo(0, 0)
   window.dispatchEvent(new PopStateEvent('popstate'))
 }
 

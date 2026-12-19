@@ -304,6 +304,7 @@ export default defineConfig(({ command, mode }) => ({
     command === 'serve' && mode !== 'public' ? adminTrashPlugin() : null,
   ].filter(Boolean),
   define: {
+    __ARCHIVE_COUNT__: JSON.parse(fs.readFileSync(path.join(ROOT, 'public/art-media/index.json'), 'utf8')).length,
     __APP_MODE__: JSON.stringify(mode === 'public' ? 'public' : 'admin'),
     __APP_VERSION__: JSON.stringify(PKG.version ?? '0.0.0'),
     __BUILD_TIME__: JSON.stringify(new Date().toISOString()),

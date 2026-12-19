@@ -6,3 +6,5 @@ declare const __APP_MODE__: 'admin' | 'public'
 declare const __APP_VERSION__: string
 /** 构建时刻的 ISO 时间字符串 */
 declare const __BUILD_TIME__: string
+/** 其他作品档案去重后的张数，首页无需请求完整索引。 */
+declare const __ARCHIVE_COUNT__: number

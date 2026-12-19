@@ -1,3 +1,5 @@
+import { useEffect, useState } from 'react'
+
 export const archiveSites = [
   'X',
   'Pixiv',
@@ -49,6 +51,16 @@ export const mediaUrl = (work: Artwork, large = false) =>
 export const sourceKey = (s: ArchiveSource) => s.site + '/' + s.key
 
 type Filters = { site: string; category: string; year: string; q: string; ascending: boolean }
+
+export function archiveFilters(query: URLSearchParams): Filters {
+  return {
+    site: query.get('site') ?? '',
+    category: query.get('type') ?? '',
+    year: query.get('year') ?? '',
+    q: query.get('q') ?? '',
+    ascending: query.get('order') === 'asc',
+  }
+}
 
 const normalize = (text: string) => text.normalize('NFKC').toLowerCase()
 
@@ -140,4 +152,35 @@ export function archiveRows(
       (a.part ?? Number.MAX_SAFE_INTEGER) - (b.part ?? Number.MAX_SAFE_INTEGER)
     )
   })
+}
+
+// Share the index between the archive and the reader without loading it on diary pages.
+let cachedWorks: Artwork[] | undefined
+
+export function useArchiveWorks() {
+  const [works, setWorks] = useState<Artwork[] | undefined>(cachedWorks)
+  const [failed, setFailed] = useState(false)
+  const [attempt, setAttempt] = useState(0)
+  useEffect(() => {
+    if (cachedWorks) return
+    const controller = new AbortController()
+    fetch(mediaBase + 'index.json', { signal: controller.signal })
+      .then(async (response) => {
+        if (!response.ok) throw new Error()
+        const items: Artwork[] = await response.json()
+        if (!Array.isArray(items) || !items.length) throw new Error()
+        if (controller.signal.aborted) return
+        cachedWorks = items
+        setWorks(items)
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setFailed(true)
+      })
+    return () => controller.abort()
+  }, [attempt])
+  const retry = () => {
+    setFailed(false)
+    setAttempt((n) => n + 1)
+  }
+  return { works, failed, retry }
 }

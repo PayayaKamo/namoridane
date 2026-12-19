@@ -1,0 +1,216 @@
+.reader.reader-book {
+  --book-gutter: clamp(14px, 2.2vw, 30px);
+  height: calc(100vh - 112px);
+  height: calc(100dvh - 112px);
+  min-height: 380px;
+  padding: 10px var(--book-gutter) 8px;
+  gap: 4px;
+  border: 1px solid var(--line);
+}
+
+.reader-book .book-tools,
+.reader-book .book-caption,
+.reader-book .book-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.reader-book .reader-scope button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding-inline: 15px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.reader-book .reader-scope button.active {
+  font-weight: 600;
+  box-shadow: 0 1px 4px rgba(58, 45, 30, 0.08);
+}
+
+.book-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.book-tools .book-hint {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--reader-ink-dim);
+}
+
+.book-stage,
+.book-message {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 1;
+  min-height: 0;
+}
+
+.book-message {
+  align-content: center;
+  gap: 12px;
+  text-align: center;
+}
+
+.book-stage {
+  margin: 8px 0;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+}
+
+.book-stage img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 5px 12px rgba(38, 25, 13, 0.14));
+  transition: opacity 0.15s var(--ease);
+}
+
+.book-stage .spinner {
+  margin: 0;
+}
+
+.book-meta {
+  min-width: 0;
+  flex: 1;
+  line-height: 1.6;
+}
+
+.book-meta strong,
+.book-meta span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.book-meta strong {
+  color: var(--reader-date-ink);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.book-meta span {
+  color: var(--reader-ink-soft);
+  font-size: 12px;
+}
+
+.reader-book .icon-btn,
+.reader-book .book-caption .btn {
+  flex-shrink: 0;
+}
+
+.reader-book .book-controls .icon-btn {
+  width: 38px;
+  height: 38px;
+  background: var(--reader-nav-bg);
+  border-radius: 50%;
+  color: var(--reader-nav-ink);
+}
+
+.reader-book .book-controls .icon-btn:hover {
+  background: var(--reader-nav-hover-bg);
+  color: var(--reader-nav-ink-hover);
+}
+
+.book-controls .reader-count {
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.book-seek {
+  min-width: 0;
+  flex: 1;
+  margin: 0;
+  height: 38px;
+  accent-color: var(--reader-progress-fill);
+  touch-action: pan-y;
+  cursor: pointer;
+}
+
+.book-seek:disabled {
+  cursor: default;
+}
+
+@media (max-width: 760px) {
+  .reader.reader-book {
+    --book-gutter: 10px;
+    height: calc(100dvh - 156px - env(safe-area-inset-bottom));
+    min-height: 340px;
+    border-radius: 15px;
+  }
+
+  .reader-book .book-tools,
+  .reader-book .book-caption,
+  .reader-book .book-controls {
+    gap: 4px;
+  }
+
+  .reader-book .book-hint,
+  .reader-book .book-exit span {
+    display: none;
+  }
+
+  .book-tools > .icon-btn {
+    margin-left: auto;
+  }
+
+  .reader-book .reader-scope button {
+    min-height: 40px;
+    padding-inline: 10px;
+    font-size: 12px;
+  }
+
+  .book-stage {
+    margin: 4px -6px;
+  }
+
+  .reader-book .book-caption .btn {
+    padding-inline: 8px;
+  }
+
+  .reader-book .book-controls .icon-btn,
+  .reader-book .book-exit {
+    width: 42px;
+    height: 42px;
+  }
+
+  .book-controls .reader-count {
+    margin-inline: 5px;
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 410px) {
+  .reader-book .reader-scope svg,
+  .reader-book .book-caption .btn:not(.book-exit) svg {
+    display: none;
+  }
+}
+
+.reader.reader-book:fullscreen {
+  height: 100dvh;
+  min-height: 0;
+  padding-top: max(8px, env(safe-area-inset-top));
+  padding-bottom: max(8px, env(safe-area-inset-bottom));
+  border: 0;
+  border-radius: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .book-stage img {
+    transition: none;
+  }
+}

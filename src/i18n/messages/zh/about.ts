@@ -2,7 +2,7 @@
 export const about = {
   eyebrow: 'About',
   title: '关于本站',
-  lead: '水母绘日记 · Namori Diary 收录 Namori（@namoridane）发布在 Instagram 的手绘绘日记，整理日期、角色、标签与翻译，方便按时间与主题翻阅、检索和临摹。',
+  lead: '这里收录了なもり（@namoridane）在 Instagram 发布的手绘日记，可以按日期、角色和标签查找。其他作品档案还整理了来自 X、Pixiv、note、Threads 和旧个人站等处的插画、漫画与照片。',
   findMe: '找到我',
   links: {
     github: { label: 'GitHub 主页', desc: '账号主页与日常更新' },
@@ -12,7 +12,8 @@ export const about = {
     wechat: {
       label: '微信公众号 · @PayapayaYa',
       desc: '更新提醒与幕后记录',
-      hint: '悬浮或点击查看二维码',
+      hint: '查看二维码',
+      openImage: '打开二维码原图',
       qrAlt: 'PayapayaYa 微信公众号二维码',
     },
   },
@@ -20,11 +21,12 @@ export const about = {
     title: '本站信息',
     version: '版本号',
     buildTime: '构建时间',
-    works: '收录作品',
-    years: '覆盖年份',
-    characters: '角色',
-    tags: '标签',
-    note: '数据来自 Instagram 公开帖文，仅供浏览、学习与临摹参考。',
+    works: '绘日记',
+    years: '绘日记覆盖年份',
+    characters: '绘日记角色',
+    tags: '绘日记标签',
+    sources: '档案来源',
+    note: '绘日记来自 Instagram，其他作品的出处与日期依据见各图详情。本站仅供浏览、学习与临摹参考。',
   },
 }
 

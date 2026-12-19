@@ -3,7 +3,7 @@ import type { AboutMessages } from '../zh/about'
 export const about: AboutMessages = {
   eyebrow: 'About',
   title: 'このサイトについて',
-  lead: 'Namori Diary は、Namori（@namoridane）が Instagram に投稿した手描きの絵日記を収録し、日付・キャラクター・タグ・翻訳を整理して、時期やテーマから閲覧・検索・模写できるサイトです。',
+  lead: 'なもり先生（@namoridane）が Instagram に投稿した絵日記を、日付・キャラクター・タグから探せます。「その他の作品」には、X、Pixiv、note、Threads、旧サイトなどで公開されたイラスト、漫画、写真をまとめました。',
   findMe: 'リンク',
   links: {
     github: { label: 'GitHub プロフィール', desc: 'アカウントと日々の更新' },
@@ -13,7 +13,8 @@ export const about: AboutMessages = {
     wechat: {
       label: 'WeChat 公式アカウント · @PayapayaYa',
       desc: '更新のお知らせと制作の裏側',
-      hint: 'ホバーまたはクリックで QR コードを表示',
+      hint: 'QR コードを表示',
+      openImage: 'QR コードの原寸画像を開く',
       qrAlt: 'PayapayaYa の WeChat 公式アカウント QR コード',
     },
   },
@@ -21,10 +22,11 @@ export const about: AboutMessages = {
     title: 'サイト情報',
     version: 'バージョン',
     buildTime: 'ビルド日時',
-    works: '収録作品',
-    years: '収録年',
-    characters: 'キャラクター',
-    tags: 'タグ',
-    note: 'データは Instagram の公開投稿に基づくもので、閲覧・学習・模写の参考用です。',
+    works: '絵日記',
+    years: '絵日記の収録年',
+    characters: '絵日記の登場人物',
+    tags: '絵日記のタグ',
+    sources: 'その他の作品の掲載元',
+    note: '絵日記の掲載元は Instagram です。その他の作品の出典と日付の根拠は、各作品の詳細で確認できます。閲覧・学習・模写の参考にご利用ください。',
   },
 }

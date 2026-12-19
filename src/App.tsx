@@ -120,15 +120,28 @@ export default function App() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      const target = e.target as HTMLElement
-      const typing =
-        ['INPUT', 'TEXTAREA', 'SELECT'].includes(target?.tagName) || target?.isContentEditable
-      if (e.key === '/' && !typing) {
+      if (e.defaultPrevented || e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return
+      const target = e.target as HTMLElement | null
+      if (target?.isContentEditable || target?.matches?.('input, textarea, select')) return
+      if (document.querySelector('dialog[open], [aria-modal="true"]')) return
+
+      if (e.key === '/') {
         e.preventDefault()
-        document.querySelector<HTMLInputElement>('.top-search input')?.focus()
-      } else if (e.key === '?' && !typing) {
+        if (page.name === 'archive') {
+          document.querySelector<HTMLInputElement>('[data-archive-search]')?.focus()
+          return
+        }
+        const input = document.querySelector<HTMLInputElement>('.topbar .top-search input')
+        if (input?.getClientRects().length) input.focus()
+        else document.querySelector<HTMLButtonElement>('.topbar .mobile-search')?.click()
+      } else if (e.key === '?') {
         setShortcutsOpen(true)
-      } else if (e.key.toLowerCase() === 'r' && !typing && !e.ctrlKey && !e.metaKey) {
+      } else if (e.key.toLowerCase() === 'r' && !e.repeat) {
+        if (page.name === 'archive') {
+          document.querySelector<HTMLButtonElement>('[data-archive-random]')?.click()
+          return
+        }
+        if (page.name === 'reader') return
         if (!items.length) return
         const pick = items[Math.floor(Math.random() * items.length)]
         navigate(`/item/${pick.id}`)
@@ -136,7 +149,7 @@ export default function App() {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [items])
+  }, [items, page.name])
 
   if (loading) {
     return (

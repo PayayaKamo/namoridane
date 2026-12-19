@@ -37,6 +37,18 @@
   line-height: 1.28;
   letter-spacing: 0.05em;
   margin: 6px 0 12px;
+  text-wrap: balance;
+}
+
+.hero-actions {
+  margin-top: 22px;
+  gap: 10px;
+}
+
+@media (min-width: 961px) {
+  .stat-grid.public-overview {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 
 .hero-lead {

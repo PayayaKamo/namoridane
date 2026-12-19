@@ -1,13 +1,11 @@
 // HomeView 文案
 export const home = {
   hero: {
-    eyebrow: 'Namori · 水母绘日记 2021 — 2025',
-    srTitle: '水母绘日记 · Namori Diary · ',
-    title: '把每一天，画成一页。',
-    lead: '收录 Namori 老师发布在 Instagram 的 {count} 张手绘日记。在这里按日历翻阅、按角色与场景整理，也可以记录临摹拆解与出场人物。',
+    eyebrow: 'なもり  ·  Namori Diary',
+    title: '水母绘日记与插画',
+    lead: '这里收录了なもり（Namori）在 Instagram 发布的 {count} 张手绘日记。另有 {archiveCount} 张插画、漫画与照片，来自 X、Pixiv、note、Threads 和旧个人站等。',
     startReading: '开始翻阅',
     openCalendar: '看日历',
-    openGallery: '进入图库',
   },
   daily: {
     label: '每日一图',
@@ -25,10 +23,11 @@ export const home = {
     localHintAfterDev: '）生成索引和衍生图。标注会绑定当前数据集版本，换数据后旧记录自动作废。',
   },
   stats: {
-    total: '总张数',
-    totalHint: '按图内日记日期整理，已排除非绘日记',
-    years: '覆盖年份',
-    tagged: '已打标签',
+    archiveHint: '插画、漫画与照片',
+    total: '绘日记',
+    totalHint: '来自 Instagram',
+    years: '绘日记覆盖年份',
+    tagged: '已标注的绘日记',
     taggedHint: '共 {count} 个标签，{uses} 次使用',
     pending: '待校对日期',
     pendingHint: '已确认 {count} 张',
@@ -36,8 +35,8 @@ export const home = {
     collectionsHint: '临摹参考 / 场景分组',
   },
   years: {
-    title: '各年份收录',
-    viewStats: '查看统计',
+    title: '绘日记年度收录',
+    viewStats: '查看绘日记统计',
     barTitle: '{year} · {count} 张',
   },
   topTags: {
@@ -46,9 +45,10 @@ export const home = {
   },
   quick: {
     title: '快捷入口',
-    calendar: { title: '日历', desc: '按月份查看每天画了什么' },
-    gallery: { title: '图库', desc: '瀑布流浏览与批量整理' },
-    characters: { title: '角色图鉴', desc: '按人物聚合的所有出场' },
+    calendar: { title: '绘日记日历', desc: '按月份看每天画了什么' },
+    gallery: { title: '水母绘图库', desc: '按日期和标签找绘日记' },
+    archive: { title: '其他作品档案', desc: '按来源、年份与类型浏览' },
+    characters: { title: '绘日记角色图鉴', desc: '查看角色在哪些日记中出场' },
     review: { title: '日期校对', desc: '核对手写日期与发布日' },
     collections: { title: '合集', desc: '把喜欢的收进同一本册子' },
   },

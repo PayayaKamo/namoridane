@@ -9,7 +9,7 @@ import { useI18n } from '../i18n'
 const BASE = import.meta.env.BASE_URL
 
 export function HomeView() {
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
   const { items, annotations, tagUsage, tags, collections, confirmedDiaryItems } = useStore()
   const [dailyId, setDailyId] = useState<string | null>(null)
 
@@ -100,27 +100,25 @@ export function HomeView() {
       <section className="hero">
         <div className="hero-main">
           <div className="page-eyebrow">{t('home.hero.eyebrow')}</div>
-          <h1 className="hero-title">
-            <span className="sr-only">{t('home.hero.srTitle')}</span>
-            {t('home.hero.title')}
-          </h1>
-          <p className="hero-lead">{t('home.hero.lead', { count: items.length })}</p>
-          <div className="row row-wrap" style={{ gap: 10, marginTop: 22 }}>
-            <button className="btn btn-primary btn-lg" onClick={() => navigate2('/reader')}>
+          <h1 className="hero-title">{t('home.hero.title')}</h1>
+          <p className="hero-lead">
+            {t('home.hero.lead', {
+              count: items.length.toLocaleString(locale),
+              archiveCount: __ARCHIVE_COUNT__.toLocaleString(locale),
+            })}
+          </p>
+          <div className="row row-wrap hero-actions">
+            <button className="btn btn-primary btn-lg" onClick={() => navigate('/gallery')}>
+              <Icon name="gallery" size={16} />
+              {t('shell.nav.gallery')}
+            </button>
+            <button className="btn btn-lg" onClick={() => navigate('/archive/')}>
+              <Icon name="layers" size={16} />
+              {t('shell.nav.archive')}
+            </button>
+            <button className="btn btn-lg btn-ghost" onClick={() => navigate('/reader/')}>
               <Icon name="book" size={16} />
               {t('home.hero.startReading')}
-            </button>
-            <button className="btn btn-lg" onClick={() => navigate2('/calendar')}>
-              <Icon name="calendar" size={16} />
-              {t('home.hero.openCalendar')}
-            </button>
-            <button className="btn btn-lg btn-ghost" onClick={() => navigate2('/gallery')}>
-              {t('home.hero.openGallery')}
-              <Icon name="right" size={14} />
-            </button>
-            <button className="btn btn-lg btn-ghost" onClick={() => navigate2('/archive/')}>
-              {t('shell.nav.archive')}
-              <Icon name="right" size={14} />
             </button>
           </div>
         </div>
@@ -185,13 +183,21 @@ export function HomeView() {
         </div>
       )}
 
-      <section className="stat-grid">
+      <section className={IS_PUBLIC ? "stat-grid public-overview" : "stat-grid"}>
         <StatCard
           icon="gallery"
           label={t('home.stats.total')}
-          value={String(items.length)}
+          value={items.length.toLocaleString(locale)}
           hint={t('home.stats.totalHint')}
         />
+        {IS_PUBLIC && (
+          <StatCard
+            icon="layers"
+            label={t('shell.nav.archive')}
+            value={__ARCHIVE_COUNT__.toLocaleString(locale)}
+            hint={t('home.stats.archiveHint')}
+          />
+        )}
         <StatCard
           icon="calendar"
           label={t('home.stats.years')}
@@ -201,10 +207,10 @@ export function HomeView() {
         <StatCard
           icon="tag"
           label={t('home.stats.tagged')}
-          value={String(stats.tagged)}
+          value={stats.tagged.toLocaleString(locale)}
           hint={t('home.stats.taggedHint', {
             count: tags.length,
-            uses: Object.values(tagUsage).reduce((a, b) => a + b, 0),
+            uses: Object.values(tagUsage).reduce((a, b) => a + b, 0).toLocaleString(locale),
           })}
         />
         {!IS_PUBLIC && (
@@ -236,12 +242,10 @@ export function HomeView() {
         <div className="panel">
           <div className="panel-head">
             <h3>{t('home.years.title')}</h3>
-            {!IS_PUBLIC && (
-              <button className="btn btn-ghost btn-sm" onClick={() => navigate2('/stats')}>
-                {t('home.years.viewStats')}
-                <Icon name="right" size={13} />
-              </button>
-            )}
+            <button className="btn btn-ghost btn-sm" onClick={() => navigate('/stats')}>
+              {t('home.years.viewStats')}
+              <Icon name="right" size={13} />
+            </button>
           </div>
           <div className="year-bars">
             {Object.entries(yearCounts)
@@ -250,7 +254,7 @@ export function HomeView() {
                 <button
                   key={year}
                   className="year-bar"
-                  onClick={() => navigate2(`/gallery?year=${year}`)}
+                  onClick={() => navigate(`/gallery?year=${year}`)}
                   title={t('home.years.barTitle', { year, count })}
                 >
                   <span className="year-name num">{year}</span>
@@ -267,7 +271,7 @@ export function HomeView() {
               <div className="panel-head">
                 <h3>{t('home.topTags.title')}</h3>
                 {!IS_PUBLIC && (
-                  <button className="btn btn-ghost btn-sm" onClick={() => navigate2('/tags')}>
+                  <button className="btn btn-ghost btn-sm" onClick={() => navigate('/tags')}>
                     {t('home.topTags.manage')}
                   </button>
                 )}
@@ -278,7 +282,7 @@ export function HomeView() {
                     key={tag.id}
                     className="tag-pill"
                     style={{ ['--tag-color' as string]: tag.color, cursor: 'pointer' }}
-                    onClick={() => navigate2(`/gallery?tag=${tag.id}`)}
+                    onClick={() => navigate(`/gallery?tag=${tag.id}`)}
                   >
                     {tag.name}
                     <span style={{ opacity: 0.65 }}>{tagUsage[tag.id]}</span>
@@ -307,6 +311,12 @@ export function HomeView() {
               to="/gallery"
             />
             <QuickCard
+              icon="layers"
+              title={t('home.quick.archive.title')}
+              desc={t('home.quick.archive.desc')}
+              to="/archive/"
+            />
+            <QuickCard
               icon="users"
               title={t('home.quick.characters.title')}
               desc={t('home.quick.characters.desc')}
@@ -333,10 +343,6 @@ export function HomeView() {
       </section>
     </div>
   )
-}
-
-function navigate2(path: string) {
-  navigate(path)
 }
 
 function StatCard({

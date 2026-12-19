@@ -14,55 +14,59 @@ const DIST = path.join(ROOT, 'dist')
 const SITE_URL = 'https://payayakamo.github.io/namoridane/'
 const COVER = `${SITE_URL}og-cover.jpg`
 
-const ROUTES = [
+// 默认中文页与运行时三语栏目使用同一批公开路径，tests/router.test.ts 核对二者的标题、摘要与链接。
+export const ROUTES = [
   {
     dir: 'gallery',
-    title: '图库 · 水母绘日记 Namori Diary',
-    description: '按年份与月份浏览 Namori 的全部手绘水母绘日记，可按标签、角色与翻译状态筛选。',
+    title: '水母绘图库 · 水母绘日记 · Namori Diary',
+    description:
+      '按年月浏览 Namori 的「水母绘日记」，用角色和标签筛选插画，查看大图与 Instagram 原帖。',
   },
   {
     dir: 'archive',
-    title: '作品档案 · 水母绘日记 · Namori Diary',
-    description: '浏览 Namori（なもり）在 X、pixiv、Threads 和 note 等平台发布的插画、漫画与随笔，查看发布日期和原帖出处。',
+    title: '其他作品档案 · 水母绘日记 · Namori Diary',
+    description:
+      '浏览 Namori（なもり）在 X、Pixiv、Threads 和 note 等平台发布的插画、漫画与照片，查看发布日期和原帖出处。',
   },
   {
     dir: 'calendar',
-    title: '日历 · 水母绘日记 Namori Diary',
-    description: '用日历方式翻阅 Namori 的水母绘日记，看看每一天画了什么。',
+    title: '绘日记日历 · 水母绘日记 · Namori Diary',
+    description: '在日历上选择日期，看看 Namori 当天画了什么，也可以回顾往年同一天的绘日记。',
   },
   {
     dir: 'reader',
-    title: '翻阅 · 水母绘日记 Namori Diary',
-    description: '沉浸式逐页翻阅 Namori 的手绘绘日记，支持键盘切换与连续阅读。',
+    title: '翻阅 · 水母绘日记 · Namori Diary',
+    description: '按顺序翻阅 Namori 的「水母绘日记」和其他作品，逐张查看插画与照片。',
   },
   {
     dir: 'search',
-    title: '搜索与筛选 · 水母绘日记 Namori Diary',
-    description: '按关键词、日期、标签、角色与翻译状态搜索 Namori 的水母绘日记插画。',
+    title: '绘日记搜索 · 水母绘日记 · Namori Diary',
+    description: '通过关键词、日期、标签或角色查找 Namori 的「水母绘日记」。',
   },
   {
     dir: 'characters',
-    title: '角色图鉴 · 水母绘日记 Namori Diary',
-    description: '按角色聚合 Namori 绘日记中的全部出场，查看每个角色的作品与头像。',
+    title: '绘日记角色图鉴 · 水母绘日记 · Namori Diary',
+    description: '看看哪些角色出现在「水母绘日记」中，按角色浏览相关插画。',
   },
   {
     dir: 'stats',
-    title: '统计 · 水母绘日记 Namori Diary',
-    description: '查看水母绘日记的收录数量、年份分布、标签与角色出场统计。',
+    title: '绘日记统计 · 水母绘日记 · Namori Diary',
+    description: '查看「水母绘日记」的收录情况、年份分布和角色出场次数。',
   },
   {
     dir: 'storylines',
-    title: '故事线 · 水母绘日记 Namori Diary',
-    description: '把绘日记按主题串成故事线，按顺序重读 Namori 的手绘日常。',
+    title: '绘日记故事线 · 水母绘日记 · Namori Diary',
+    description: '按主题和顺序重读相互关联的绘日记，看看 Namori 笔下的故事如何展开。',
   },
   {
     dir: 'about',
-    title: '关于 · 水母绘日记 Namori Diary',
-    description: '水母绘日记的联系方式与站点信息：GitHub、小红书、微信公众号，以及版本号、构建时间与数据规模。',
+    title: '关于 · 水母绘日记 · Namori Diary',
+    description: '了解水母绘日记网站、联系方式和项目版本。',
   },
 ]
 
-const META_RE = (kind, key) => new RegExp(`<meta\\s+${kind}="${escapeRegExp(key)}"[\\s\\S]*?/>`, 'i')
+const META_RE = (kind, key) =>
+  new RegExp(`<meta\\s+${kind}="${escapeRegExp(key)}"[\\s\\S]*?/>`, 'i')
 
 function escapeRegExp(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
@@ -87,7 +91,10 @@ function replaceMeta(html, kind, key, value) {
   return html.replace('</head>', `    ${tag}\n  </head>`)
 }
 
-function replaceHead(html, { title, description, url, image, imageAlt, imageWidth, imageHeight, type }) {
+function replaceHead(
+  html,
+  { title, description, url, image, imageAlt, imageWidth, imageHeight, type },
+) {
   let next = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(title)}</title>`)
   next = replaceMeta(next, 'name', 'description', description)
   next = replaceMeta(next, 'property', 'og:type', type)
@@ -112,38 +119,60 @@ function replaceHead(html, { title, description, url, image, imageAlt, imageWidt
 function replaceNoscript(html, content) {
   const re = /<noscript>[\s\S]*?<\/noscript>/i
   if (re.test(html)) return html.replace(re, `<noscript>${content}</noscript>`)
-  return html.replace('<div id="root"></div>', `<div id="root"></div>\n    <noscript>${content}</noscript>`)
+  return html.replace(
+    '<div id="root"></div>',
+    `<div id="root"></div>\n    <noscript>${content}</noscript>`,
+  )
 }
 
 function insertJsonLd(html, payload) {
-  const script = `<script type="application/ld+json" id="page-seo-jsonld">${JSON.stringify(payload)}</script>`
+  const script = `<script type="application/ld+json" id="page-seo-jsonld">${JSON.stringify(payload).replace(/</g, '\\u003c')}</script>`
   return html.replace('</head>', `    ${script}\n  </head>`)
 }
 
-function normalizeDate(annotation, item) {
-  if (annotation?.date?.confirmed) {
-    const { year, month, day } = annotation.date
-    return {
-      iso: `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`,
-      label: `${year} 年 ${month} 月 ${day} 日`,
-    }
-  }
-  if (item.publishedAt) {
-    const [year, month, day] = item.publishedAt.split('-')
-    return { iso: item.publishedAt, label: `${year} 年 ${month} 月 ${day} 日发布` }
-  }
-  return { iso: '', label: '日期待定' }
+function dateIso(annotation, item) {
+  if (!annotation?.date?.confirmed) return item.publishedAt || ''
+  const { year, month, day } = annotation.date
+  return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`
 }
 
 function captionSnippet(caption) {
   if (!caption) return ''
   const text = String(caption).replace(/\s+/g, ' ').trim()
-  return text.length > 110 ? `${text.slice(0, 110)}…` : text
+  return text.length > 100 ? `${text.slice(0, 100)}…` : text
 }
 
 function writeFile(file, content) {
   fs.mkdirSync(path.dirname(file), { recursive: true })
   fs.writeFileSync(file, content)
+}
+
+export function renderRoute(template, route) {
+  const url = `${SITE_URL}${route.dir}/`
+  let page = replaceHead(template, {
+    title: route.title,
+    description: route.description,
+    url,
+    image: COVER,
+    imageAlt: 'Namori「水母绘日记」插画拼贴',
+    imageWidth: 1200,
+    imageHeight: 630,
+    type: 'website',
+  })
+  page = replaceNoscript(
+    page,
+    `<h1>${escapeHtml(route.title)}</h1><p>${escapeHtml(route.description)}</p><p>本站浏览需要启用 JavaScript。</p>`,
+  )
+  return insertJsonLd(page, {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    '@id': `${url}#webpage`,
+    url,
+    name: route.title,
+    description: route.description,
+    inLanguage: 'zh-CN',
+    isPartOf: { '@id': `${SITE_URL}#website` },
+  })
 }
 
 function main() {
@@ -156,7 +185,9 @@ function main() {
   const template = fs.readFileSync(templatePath, 'utf8')
   const index = JSON.parse(fs.readFileSync(indexPath, 'utf8'))
   const seedPath = path.join(DIST, 'data', 'userdata.seed.json')
-  const seed = fs.existsSync(seedPath) ? JSON.parse(fs.readFileSync(seedPath, 'utf8')) : { items: {}, tags: [] }
+  const seed = fs.existsSync(seedPath)
+    ? JSON.parse(fs.readFileSync(seedPath, 'utf8'))
+    : { items: {}, tags: [] }
   const tags = new Map((seed.tags ?? []).map((tag) => [tag.id, tag.name]))
   const annotations = seed.items ?? {}
 
@@ -165,21 +196,7 @@ function main() {
 
   // 主要页面
   for (const route of ROUTES) {
-    const url = `${SITE_URL}${route.dir}/`
-    let page = replaceHead(template, {
-      title: route.title,
-      description: route.description,
-      url,
-      image: COVER,
-      imageAlt: '三张 Namori 水母绘日记手绘插画拼贴',
-      imageWidth: 1200,
-      imageHeight: 630,
-      type: 'website',
-    })
-    page = replaceNoscript(
-      page,
-      `<h1>${escapeHtml(route.title)}</h1><p>${escapeHtml(route.description)}</p><p>本站浏览需要启用 JavaScript。</p>`,
-    )
+    const page = renderRoute(template, route)
     writeFile(path.join(DIST, route.dir, 'index.html'), page)
   }
 
@@ -187,22 +204,24 @@ function main() {
   for (const item of items) {
     const url = `${SITE_URL}item/${encodeURIComponent(item.id)}/`
     const annotation = annotations[item.id]
-    const date = normalizeDate(annotation, item)
+    const iso = dateIso(annotation, item)
     const tagNames = (annotation?.tags ?? []).flatMap((id) => (tags.has(id) ? [tags.get(id)] : []))
-    const title = date.iso ? `Namori 绘日记 ${date.iso} · 水母绘日记` : 'Namori 绘日记 · 水母绘日记'
+    const title = iso ? `Namori 绘日记 ${iso} · 水母绘日记` : 'Namori 绘日记 · 水母绘日记'
     const image = `${SITE_URL}${item.original}`
     const thumb = `${SITE_URL}${item.thumb}`
     const snippet = captionSnippet(item.caption)
-    const description = `Namori 的手绘绘日记（${date.label}）。${
-      tagNames.length ? `出场：${tagNames.slice(0, 4).join('、')}。` : ''
-    }${snippet || '可查看大图、原文案与临摹拆解。'}`
+    const dateLabel = iso ? `（${iso}）` : ''
+    const imageAlt = `Namori「水母绘日记」${dateLabel}插画`
+    const description = `Namori 的「水母绘日记」${dateLabel}。${
+      tagNames.length ? `相关标签有${tagNames.slice(0, 4).join('、')}。` : ''
+    }${snippet || '查看大图和 Instagram 原帖。'}`
 
     let page = replaceHead(template, {
       title,
       description,
       url,
       image,
-      imageAlt: `Namori 水母绘日记 ${date.iso} 手绘插画`,
+      imageAlt,
       imageWidth: item.w,
       imageHeight: item.h,
       type: 'article',
@@ -210,7 +229,7 @@ function main() {
     page = replaceNoscript(
       page,
       `<h1>${escapeHtml(title)}</h1><p>${escapeHtml(description)}</p>` +
-        `<p><img src="${escapeHtml(thumb)}" alt="${escapeHtml(`Namori 水母绘日记 ${date.iso} 手绘插画`)}" /></p>` +
+        `<p><img src="${escapeHtml(thumb)}" alt="${escapeHtml(imageAlt)}" /></p>` +
         `<p>收录于 <a href="${SITE_URL}">水母绘日记 · Namori Diary</a>` +
         (item.permalink ? ` · <a href="${escapeHtml(item.permalink)}">Instagram 原帖</a>` : '') +
         '</p><p>本站浏览需要启用 JavaScript。</p>',
@@ -227,7 +246,11 @@ function main() {
           name: title,
           caption: description,
           datePublished: item.publishedAt || undefined,
-          creator: { '@type': 'Person', name: 'Namori', sameAs: 'https://www.instagram.com/namoridane' },
+          creator: {
+            '@type': 'Person',
+            name: 'Namori',
+            sameAs: 'https://www.instagram.com/namoridane',
+          },
           isPartOf: { '@id': `${SITE_URL}#website` },
           width: item.w,
           height: item.h,
@@ -248,19 +271,19 @@ function main() {
   // sitemap：首页 + 主要页面 + 每张作品
   const urls = [
     `<url><loc>${SITE_URL}</loc><lastmod>${generatedAt}</lastmod><changefreq>weekly</changefreq><priority>1.0</priority>` +
-      `<image:image><image:loc>${COVER}</image:loc><image:title>Namori 水母绘日记插画集</image:title></image:image></url>`,
+      `<image:image><image:loc>${COVER}</image:loc><image:title>Namori 的绘日记与其他作品</image:title></image:image></url>`,
     ...ROUTES.map(
       (route) =>
         `<url><loc>${SITE_URL}${route.dir}/</loc><lastmod>${generatedAt}</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>`,
     ),
     ...items.map((item) => {
       const annotation = annotations[item.id]
-      const date = normalizeDate(annotation, item)
-      const title = date.iso ? `Namori 绘日记 ${date.iso}` : 'Namori 绘日记'
+      const iso = dateIso(annotation, item)
+      const title = iso ? `Namori 绘日记 ${iso}` : 'Namori 绘日记'
       return (
         `<url><loc>${SITE_URL}item/${encodeURIComponent(item.id)}/</loc><lastmod>${generatedAt}</lastmod><changefreq>monthly</changefreq><priority>0.6</priority>` +
         `<image:image><image:loc>${SITE_URL}${item.large}</image:loc>` +
-        `<image:title>${escapeXml(title)}</image:title><image:caption>Namori 水母绘日记手绘插画</image:caption></image:image></url>`
+        `<image:title>${escapeXml(title)}</image:title><image:caption>Namori「水母绘日记」插画</image:caption></image:image></url>`
       )
     }),
   ]
@@ -277,7 +300,9 @@ ${urls.join('\n')}
   // GitHub Pages 的未知路径回退：返回应用外壳，由客户端路由接管
   fs.copyFileSync(templatePath, path.join(DIST, '404.html'))
 
-  console.log(`[pages] ${items.length} 个作品页、${ROUTES.length} 个栏目页、sitemap 与 404.html 已生成`)
+  console.log(
+    `[pages] ${items.length} 个作品页、${ROUTES.length} 个栏目页、sitemap 与 404.html 已生成`,
+  )
 }
 
-main()
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main()

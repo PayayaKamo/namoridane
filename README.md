@@ -4,18 +4,19 @@
 
 > The UI ships in Chinese, Japanese and English; UI labels quoted here are the English strings. The site's Chinese name is 水母绘日记 ("Jellyfish Illustrated Diary"); the Japanese and English UIs use **Namori Diary** as the site name.
 
-A fully static, front-end-only site for browsing, curating and re-reading the daily sketches ("絵日記") that **Namori** ([@namoridane](https://www.instagram.com/namoridane)) posts on Instagram.
+Namori Diary is a static site for reading the illustrated diary that **Namori** ([@namoridane](https://www.instagram.com/namoridane)) shares on Instagram and browsing her illustrations, comics and photos from X, Pixiv, note, Threads and other sites.
 
-- **1,123 images in the archive** (2021-03 → 2025): 1,037 confirmed diary pages and 86 images reviewed as non-diary; the public site only receives those 1,037
+- **Diary gallery** features 1,037 confirmed diary pages. The local Instagram collection contains 1,123 images from March 2021 to September 2025. The 86 images classified as non-diary stay local.
+- **Other artwork** contains 2,160 images after deduplication, counted separately from the diary. Browse by source or read in sequence.
 - **Two builds from one codebase**: a full local **admin** app and a read-only **public** site
 - **Trilingual UI** (Chinese / Japanese / English): follows the browser language, can be switched at any time and is remembered per browser
-- **One address per artwork**: History API routing, prerendered static pages and a `404.html` fallback, so deep links work on GitHub Pages
+- **Each diary page has its own address** that opens directly on GitHub Pages.
 - **Local-first**: annotations live in `localStorage` and travel as JSON; there is no backend, database or account
 - **Client-side search**: multi-field, multi-keyword, typo-tolerant, with highlighted snippets, keyboard control and recent searches
 - **Streaming batch downloads**: selected originals are packed into split ZIP volumes with progress and cancellation
 - **Follow browser colors by default**. Choose light, dark, or automatic in the sidebar.
-- Open a gallery card with Enter or Space. Focus starts on Close. Tab and Shift+Tab stay in the current dialog. Escape dismisses one layer and returns focus to the opener.
-- **PC-first**, with phone layouts for home, calendar, gallery, reading and detail pages
+- Open a card in **Diary gallery** with Enter or Space. Focus starts on Close. Tab and Shift+Tab stay in the current dialog. Escape dismisses one layer and returns focus to the opener.
+- **PC-first**, with phone layouts for the home page, diary calendar, diary gallery, other artwork, reader and detail pages
 - 17 placeholder character avatars from the *Yuru Yuri* cast
 
 ## Links
@@ -24,12 +25,17 @@ A fully static, front-end-only site for browsing, curating and re-reading the da
 - Site repository — <https://github.com/PayayaKamo/namoridane>
 - Xiaohongshu · PayaYa — <https://xhslink.cn/o/AmThiRAG07o>
 - Xiaohongshu · @PayayaKamo — <https://xhslink.cn/o/22fet2ONRIv>
+- WeChat official account · @PayapayaYa — Hover over the link in the footer or on **About** to preview the QR code, or click or tap to enlarge it.
 
 ---
 
-## Artwork archive
+## Other artwork
 
-[Browse the archive](https://payayakamo.github.io/namoridane/archive/) for still images from X, Threads, note, Pixiv, Twitpic, DrawTwit and the former personal site. Animated posts have local preview images and play from X's video server. Filter by source, year or type, or search for `20959870` or `渡せない`. Open an image to see related pages, source links and notes on date estimates or reduced copies. Arrow keys switch images and Esc closes the viewer. Undated entries appear last.
+[Open Other artwork](https://payayakamo.github.io/namoridane/archive/) to browse images from X, Threads, note, Pixiv, Twitpic, DrawTwit and Namori’s former website. Filter by source, year or type, or search captions, tags and post or artwork IDs. Try `20959870` or `渡せない`.
+
+- **Choose a layout.** Select **Pages** for 36 images per page or **Masonry** for continuous scrolling. Your browser remembers the choice.
+- **Read in sequence.** Choose **Read** above the filtered results, or open an image and choose **Read from here**. The reader keeps your filters and sort order. **Back to archive** returns you to the current image in the results.
+- **Check the source.** Open an image to see related pages, source links and notes on estimated dates or reduced copies. Use the arrow keys to move and Esc to close. Undated entries appear last. Animated posts use local previews and play from X’s video server.
 
 Archive entries stay separate from the diary calendar, reviews and statistics. Files with identical SHA-256 digests or identical large WebP previews share a single card with all their sources. The Pages build uses only the manifest and WebP previews in `public/art-media/` for this section. The two preview sizes have maximum edges of 360 and 1120 pixels.
 
@@ -39,25 +45,33 @@ To refresh the archive locally, run `python scripts/prepare-archive.py "<archive
 
 All screenshots are taken from the running site (public build unless noted), not mockups.
 
-| Home | Calendar |
+| Home | Diary calendar |
 | --- | --- |
-| ![Home](docs/screenshots/home.webp) | ![Calendar](docs/screenshots/calendar.webp) |
+| ![Home](docs/screenshots/home.jpg) | ![Diary calendar](docs/screenshots/calendar.webp) |
 
-| Gallery | Detail (caption + original post) |
+| Other artwork · Masonry |
+| --- |
+| ![Other artwork · Masonry](docs/screenshots/archive.jpg) |
+
+| Diary gallery | Detail (caption + original post) |
 | --- | --- |
-| ![Gallery](docs/screenshots/gallery.webp) | ![Detail](docs/screenshots/detail.webp) |
+| ![Diary gallery](docs/screenshots/gallery.webp) | ![Detail](docs/screenshots/detail.webp) |
 
 | Find by date | Reader |
 | --- | --- |
 | ![Find by date](docs/screenshots/datefind.webp) | ![Reader](docs/screenshots/reader.webp) |
 
-| Characters | Storylines (public empty state) |
+| Diary characters | Diary storylines (public empty state) |
 | --- | --- |
-| ![Characters](docs/screenshots/characters.webp) | ![Storylines](docs/screenshots/storylines.webp) |
+| ![Diary characters](docs/screenshots/characters.webp) | ![Diary storylines](docs/screenshots/storylines.webp) |
 
-| Admin · data & write-back | Phone · home | Phone · calendar |
+| Admin · data & write-back | Phone · home | Phone · diary calendar |
 | --- | --- | --- |
-| ![Admin data](docs/screenshots/admin-data.webp) | ![Mobile home](docs/screenshots/mobile-home.webp) | ![Mobile calendar](docs/screenshots/mobile-calendar.webp) |
+| ![Admin data](docs/screenshots/admin-data.webp) | ![Mobile home](docs/screenshots/mobile-home.jpg) | ![Mobile diary calendar](docs/screenshots/mobile-calendar.webp) |
+
+| Phone · Other artwork | Phone · Reader |
+| --- | --- |
+| ![Phone · Other artwork](docs/screenshots/mobile-archive.jpg) | ![Phone · Reader](docs/screenshots/mobile-reader.jpg) |
 
 > The admin screenshot only shows the write-back panel: no notes, date drafts or local paths.
 
@@ -120,9 +134,10 @@ The committed archive in `images/original/` already produces a full site. With a
 | Storyline building (including shortcode builder) | Yes | Read-only reading |
 | Collections, import/export, excluded area, batch ops | Yes | No |
 | Local JSON write-back | Dev server only | Not compiled in |
-| Published items | All 1,123 items | Only the 1,037 confirmed diary pages |
+| Instagram images | All 1,123 local images | 1,037 confirmed diary pages |
+| Other artwork | 2,160 images | 2,160 images, counted separately |
 | UI languages | Chinese / Japanese / English | Chinese / Japanese / English |
-| Deep links | Dev-server fallback | Prerendered HTML per route and per artwork, plus `404.html` |
+| Deep links | Dev-server fallback | Prerendered HTML for each section and diary page, plus `404.html` |
 | Unconfirmed dates | Shown as guesses for review | Only confirmed dates are shown |
 
 Admin-only views are lazy-loaded behind a compile-time guard, so the public bundle contains no admin routes, forms, delete endpoints or local write-back code. Hiding is done at the component level, not with CSS.
@@ -141,17 +156,17 @@ The Chinese UI shows 水母绘日记 as the site name, while the Japanese and En
 
 ## URLs, static pages and SEO
 
-Navigation uses the History API instead of hashes. Every artwork has its own address, `/item/<id>/`, and the main views are `/`, `/calendar`, `/gallery`, `/reader`, `/search`, `/characters`, `/stats`, `/storylines` and `/about`; the admin build adds `/tags`, `/collections`, `/diary-review`, `/review` and `/data`.
+Navigation uses the History API. Each diary page has its own address at `/item/<id>/`. The main views are `/`, `/calendar`, `/gallery`, `/archive/`, `/reader`, `/search`, `/characters`, `/stats`, `/storylines` and `/about`. The admin build adds `/tags`, `/collections`, `/diary-review`, `/review` and `/data`.
 
 Links shared in the old `#/item/<id>` or `#/gallery` form are rewritten in place with `history.replaceState` when opened (no extra history entry), and `href="#/…"` anchors are intercepted, so legacy links keep working.
 
-`npm run build:public` copies the built shell into one directory per route and per artwork (1,037 item pages), writing route-specific `title`, `description`, canonical, Open Graph and JSON-LD metadata into each file. It also emits `sitemap.xml` (home, main routes, every item, with image entries) and copies the shell to `404.html`, which is what GitHub Pages serves for unknown paths before the client router takes over.
+`npm run build:public` copies the built shell into one directory per section and per public diary page (1,037 diary pages), writing route-specific `title`, `description`, canonical, Open Graph and JSON-LD metadata into each file. It also emits `sitemap.xml` (home, main routes, every public diary page, with image entries) and copies the shell to `404.html`, which is what GitHub Pages serves for unknown paths before the client router takes over.
 
 ---
 
 ## Publishing data to the public site
 
-The public build never reads your browser data. It reads the committed seed `data/public.json`.
+The public build reads diary annotations from `data/public.json` and the separate artwork index and previews from `public/art-media/`. Local browser data stays private.
 
 ### Option A — export and write back in the admin app
 
@@ -171,7 +186,7 @@ npm run import:data -- "C:\Users\me\Downloads\namori-diary-review.json" --target
 
 Invalid or mismatched payloads fail loudly instead of overwriting the current file; a backup is created first.
 
-`data/public.json` keeps only public fields. Notes, study notes and translation drafts are stripped, and only confirmed diary dates are exported. The 86 images reviewed as non-diary are kept in `excludedIds`, so the public build indexes 1,037 items instead of 1,123 and never ships the other 86. The admin page shows **Unpublished changes** whenever local data is newer than the last export.
+`data/public.json` keeps only public fields. Notes, study notes and translation drafts are stripped, and only confirmed diary dates are exported. The 86 images reviewed as non-diary are kept in `excludedIds`, leaving 1,037 diary pages in the public Instagram index. The admin page shows **Unpublished changes** whenever local data is newer than the last export.
 
 ---
 
@@ -191,7 +206,8 @@ namoridane/
 ├─ public/
 │  ├─ namori_icon.webp      # site icon (plus PNG 32/48/180/192 and ICO fallbacks)
 │  ├─ characters/           # 512×512 placeholder avatars for preset characters
-│  ├─ wechat-qr.webp        # WeChat official account QR code (About page)
+│  ├─ wechat-qr.webp        # WeChat official account QR code (About and footer)
+│  ├─ art-media/            # Other artwork manifest and WebP previews
 │  ├─ og-cover.jpg          # Open Graph cover image
 │  ├─ robots.txt            # crawler rules
 │  ├─ sitemap.xml           # base sitemap, rewritten during build:public
@@ -229,25 +245,26 @@ namoridane/
 | --- | --- |
 | Brand & theme | Namori Diary uses `namori_icon.webp` with PNG/ICO fallbacks. The theme is applied before first paint and tracks browser changes in automatic mode. Manual preferences are saved in the current browser. |
 | Interface languages | Complete Chinese / Japanese / English message catalogs; locale from the saved choice or the browser, switchable in the sidebar and via a compact top-bar cycle, remembered per browser; `<html lang>`, document title and `Intl` formatting follow |
-| URLs & sharing | History API routing with `/item/<id>/` for every artwork; old `#/…` links rewritten in place; prerendered pages with canonical, Open Graph and JSON-LD, `sitemap.xml` and a `404.html` fallback |
-| Home | Archive totals and coverage years; **daily pick = same month & day in any year** (deterministic per day), labelled with its full date, falling back to the latest confirmed diary page; editorial year/tag overview |
-| Calendar | Month grid with thumbnails; previous/next **year** buttons beside the title and `←` / `→` keys (ignored inside inputs); months are chosen with the picker below; sticky month title and stats line; continuous year tabs from the earliest data year to the current year; first visit auto-lands on a month that has content (same month in a closer year first, then the nearest month) while manual choices always win |
-| Gallery | Lazy masonry grouped by month; effective-date ordering; favourite/pending filters; translation filter; multi-select batch actions (tags, characters, collections, storylines) and a streaming original-image ZIP download with progress, cancellation and automatic volumes of up to 100 images or 100 MB |
+| URLs & sharing | History API routing with `/item/<id>/` for every diary page; old `#/…` links rewritten in place; prerendered pages with canonical, Open Graph and JSON-LD, `sitemap.xml` and a `404.html` fallback |
+| Home | Separate counts for diary pages and other artwork. **daily pick = same month & day in any year** (deterministic per day), labelled with its full date, falling back to the latest confirmed diary page. Includes an overview by year and tag. |
+| Diary calendar | Month grid with thumbnails; previous/next **year** buttons beside the title and `←` / `→` keys (ignored inside inputs); months are chosen with the picker below; sticky month title and stats line; continuous year tabs from the earliest data year to the current year; first visit auto-lands on a month that has content (same month in a closer year first, then the nearest month) while manual choices always win |
+| Diary gallery | Lazy masonry grouped by month; effective-date ordering; favourite/pending filters; translation filter; multi-select batch actions (tags, characters, collections, storylines) and a streaming original-image ZIP download with progress, cancellation and automatic volumes of up to 100 images or 100 MB |
 | Detail | Large image with previous/next; publish date and diary date separated; original caption and permalink; Xiaohongshu / WeChat jump links shown only when present; dims, size, file, shortcode; download; tags, note, favourite; chip picker for cast tagging |
 | Cast tagging | Reuses the `character` tag dimension: searchable chips, click to tag or untag, selected characters float to the top and stay highlighted, `↑`/`↓` + `Enter` keyboard support, create a new character inline; gallery multi-select can add or remove the same cast in bulk; character page stats update immediately |
-| Characters | 17 preset avatars plus your own; name, colour, avatar cropped from an image or uploaded; appearance counts and recent appearances; gallery grouped by character |
-| Reader (browse) | Full-screen sequential reading, UI auto-hide and the Fullscreen API; segmented **All / Diary** with Diary as the default (remembered after a manual switch); switching scope jumps to the nearest item instead of going blank |
+| Diary characters | 17 preset avatars plus your own; name, colour, avatar cropped from an image or uploaded; appearance counts and recent appearances; gallery grouped by character |
+| Other artwork | Filter by source, year, type and keyword. Browse pages or scroll continuously in a masonry layout. Each image retains its source links and date notes. |
+| Reader | Switch between **Diary** and **Other works**. Read in sequence, enter full screen and use the arrow keys or swipe to turn pages. |
 | Find by date | Type `20261117`, `2026-11-17`, `11-17` or `11/17` in search, or click a calendar day. Results are a single-column card flow: date and weekday, publish date, copyable shortcode, permalink, collapsible caption, Xiaohongshu / WeChat links; multi-year hits stack by year; multi-select and a shareable lookup link that keeps the date, year focus, inferred-date toggle and tag filters |
-| Storylines | Cards with cover, title, description, image count, date range and last edit; **build a storyline from a shortcode list** (newlines, spaces, commas or full Instagram links; duplicates are reported; preview with order numbers and unmatched codes; reorder after creation); chapter notes, cover, tags, continuous or slide reader, JSON/HTML export |
+| Diary storylines | Cards with cover, title, description, image count, date range and last edit; **build a storyline from a shortcode list** (newlines, spaces, commas or full Instagram links; duplicates are reported; preview with order numbers and unmatched codes; reorder after creation); chapter notes, cover, tags, continuous or slide reader, JSON/HTML export |
 | Diary Review | Pending / diary / non-diary / all queues; large-image review; OCR candidates and crop preview; inferred date = publish date − 1 day; one-key confirm; `N` marks non-diary; `←`/`→` paging; progress and remaining count; export review JSON; `/diary-review` is a real URL |
 | OCR | `npm run ocr` reads dates written on the page, writes `data/ocr.json`, and the review page shows up to three candidates with confidence; Windows-only, optional, limited to clear handwritten/printed dates |
-| Search & filter | Multi-field search (caption, shortcode, tags, characters, notes, translations, dates, study notes, collections, file names); up to six keywords split on spaces or punctuation, AND by default with looser suggestions when nothing matches; typo-tolerant fuzzy matching; highlighted snippets; `↑`/`↓` + `Enter` + `Esc`; 8 remembered searches with a clear action; combined with date range, year/month, collection, favourites and translation status, while the public build hides note-based and unconfirmed-only controls |
+| Diary search | Multi-field search (caption, shortcode, tags, characters, notes, translations, dates, study notes, collections, file names); up to six keywords split on spaces or punctuation, AND by default with looser suggestions when nothing matches; typo-tolerant fuzzy matching; highlighted snippets; `↑`/`↓` + `Enter` + `Esc`; 8 remembered searches with a clear action; combined with date range, year/month, collection, favourites and translation status, while the public build hides note-based and unconfirmed-only controls |
 | Tags | Five built-in dimensions plus custom ones; create/edit/delete, colours, usage counts, batch tagging |
 | Translations | Japanese source plus multi-language slots; OCR draft kept for proofreading; translated/untranslated filters; CSV/JSON export and import |
 | Collections | Named collections, multi-select add, drag reorder, cover, browse, export as md/json/csv |
 | Study mode | Composition / palette / linework / expression notes, automatic palette, similar-image recommendations |
-| Insights | Overview cards (works, drawing days, longest streak, review progress); monthly bars, yearly overview and tag distribution; character ranking; **Character combinations** donut chart with Solo / Pairs / Groups tabs and explicit counting rules; **Character co-appearance** matrix with Major (at least 5% of diary images) and All scopes, darker cells for stronger pairs, a top-pair summary, click-to-filter and an automatic compact layout above ten characters; **Relationship heat** ring ordered by appearances, with thicker lines for more shared images and hover / click highlighting; **First and latest appearance** per character, linking to the work; **Tag evolution** by year, top 8 per dimension; **Text profile** of caption lengths, frequent words and emoji; **Data confidence** with confirmed / inferred / missing shares and month-year rollover hints |
-| About & contact | About page with GitHub profile, site repository, two Xiaohongshu accounts and a WeChat official account QR code (hover or click); site facts list version, build time, artwork count, year range, characters and tags; the footer repeats the GitHub and Xiaohongshu links |
+| Diary stats | Overview cards (works, drawing days, longest streak, review progress); monthly bars, yearly overview and tag distribution; character ranking; **Character combinations** donut chart with Solo / Pairs / Groups tabs and explicit counting rules; **Character co-appearance** matrix with Major (at least 5% of diary images) and All scopes, darker cells for stronger pairs, a top-pair summary, click-to-filter and an automatic compact layout above ten characters; **Relationship heat** ring ordered by appearances, with thicker lines for more shared images and hover / click highlighting; **First and latest appearance** per character, linking to the work; **Tag evolution** by year, top 8 per dimension; **Text profile** of caption lengths, frequent words and emoji; **Data confidence** with confirmed / inferred / missing shares and month-year rollover hints |
+| About & contact | The About page and footer both link to the GitHub profile, repository and two Xiaohongshu accounts, and show the WeChat QR code. About also lists the version, build time, artwork count, years, characters and tags. |
 | Data & Settings | Full annotation JSON export/import (merge or replace), review JSON, translation CSV/JSON, public seed export, **dev-only write-back**, storage usage readout, pending-cleanup list, reset, schema and shortcuts; when saving fails because storage is full, corrupt or unavailable, a banner explains what happened and offers **Export full annotation JSON** and **Retry save** |
 | Phone layout | Collapsible top search, compact calendar with visible thumbnails, full-width segmented reader control, no fixed 100vh, no blue tap highlight on touch |
 
@@ -257,7 +274,7 @@ namoridane/
 | --- | --- |
 | `←` / `→` | Previous / next item in detail and reader; previous / next year on the calendar (when an input is not focused) |
 | `Esc` | Close detail, modal, or the mobile search panel |
-| `/` | Focus the global search |
+| `/` | Focus the archive search in **Other artwork**, or the global search elsewhere |
 | `↑` / `↓` | Move through search suggestions while the search box is open |
 | `R` | Random item |
 | `F` | Favourite the current item |
@@ -336,7 +353,7 @@ Generated, read-only for the front end:
 }
 ```
 
-`category` / `includedInPublic` come from the review conclusions in `data/public.json` (`excludedIds`): the admin build keeps all 1,123 items, while the public build filters out every item with `includedInPublic: false` and therefore indexes only the 1,037 confirmed diary pages.
+`category` / `includedInPublic` come from the review conclusions in `data/public.json` (`excludedIds`): the admin build keeps all 1,123 Instagram images, while the public build filters out every item with `includedInPublic: false` and therefore indexes only the 1,037 confirmed diary pages.
 
 In public mode, `inferred*`, `ocr` and `suggestedDiaryDate` are stripped; `caption` and `shortcode` stay so the detail page can show the original text and link.
 

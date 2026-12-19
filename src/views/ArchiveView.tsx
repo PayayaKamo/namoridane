@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useLayoutEffect, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { containDialogKeys, useModalDialog } from '../components/useModalDialog'
 import { Icon } from '../components/Icon'
@@ -7,9 +7,10 @@ import { useI18n, type MessageKey } from '../i18n'
 import { type Route, navigate } from '../lib/router'
 import {
   ARCHIVE_PAGE_SIZE,
+  archiveFilters,
   archiveRows,
   archiveSites,
-  mediaBase,
+  useArchiveWorks,
   mediaUrl,
   prepareWorks,
   sourceKey,
@@ -18,6 +19,14 @@ import {
   type ArchiveSite,
   type ArchiveSource,
 } from '../lib/archive'
+import {
+  ARCHIVE_LAYOUT_KEY,
+  archivePage,
+  packArchive,
+  readArchiveLayout,
+  type ArchiveLayout,
+} from '../lib/archiveLayout'
+import { readerPath } from '../lib/reader'
 import '../styles-archive.css'
 
 const siteName = (site: ArchiveSite, website: string) => (site === 'Website' ? website : site)
@@ -25,35 +34,13 @@ const categoryKey = (category: string) => ('archive.categories.' + category) as 
 
 export function ArchiveView({ route }: { route: Route }) {
   const { t } = useI18n()
-  const [works, setWorks] = useState<Artwork[]>()
-  const [failed, setFailed] = useState(false)
-  const [attempt, setAttempt] = useState(0)
-  useEffect(() => {
-    const controller = new AbortController()
-    fetch(mediaBase + 'index.json', { signal: controller.signal })
-      .then(async (response) => {
-        if (!response.ok) throw new Error()
-        const items: Artwork[] = await response.json()
-        if (!Array.isArray(items) || !items.length) throw new Error()
-        if (!controller.signal.aborted) setWorks(items)
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) setFailed(true)
-      })
-    return () => controller.abort()
-  }, [attempt])
+  const { works, failed, retry } = useArchiveWorks()
   if (failed)
     return (
       <Empty
         title={t('archive.failed')}
         action={
-          <button
-            className="btn btn-soft"
-            onClick={() => {
-              setFailed(false)
-              setAttempt((n) => n + 1)
-            }}
-          >
+          <button className="btn btn-soft" onClick={retry}>
             {t('archive.retry')}
           </button>
         }
@@ -70,13 +57,9 @@ export function ArchiveView({ route }: { route: Route }) {
 
 function Collection({ works, route }: { works: Artwork[]; route: Route }) {
   const { t, locale } = useI18n()
-  const title = useRef<HTMLDivElement>(null)
+  const anchor = useRef<HTMLDivElement>(null)
   const params = route.query
-  const site = params.get('site') ?? ''
-  const category = params.get('type') ?? ''
-  const year = params.get('year') ?? ''
-  const q = params.get('q') ?? ''
-  const ascending = params.get('order') === 'asc'
+  const { site, category, year, q, ascending } = archiveFilters(params)
   const index = useMemo(() => prepareWorks(works), [works])
   const rows = useMemo(
     () => archiveRows(index, { site, category, year, q, ascending }),
@@ -99,29 +82,153 @@ function Collection({ works, route }: { works: Artwork[]; route: Route }) {
       ),
     }
   }, [works, site])
-  const total = Math.max(1, Math.ceil(rows.length / ARCHIVE_PAGE_SIZE))
-  const page = Math.min(total, Math.max(1, Math.floor(Number(params.get('page')) || 1)))
-  const start = (page - 1) * ARCHIVE_PAGE_SIZE
+  const layout = readArchiveLayout(params)
+  const masonry = layout === 'masonry'
+  const { page, start, end, total } = archivePage(rows, params, layout)
+  const visible = useMemo(() => rows.slice(start, end), [rows, start, end])
   const id = params.get('view')
   const current = id ? rows.findIndex((r) => r.work.id === id) : -1
-  const update = (changes: Record<string, string>, replace = true) => {
-    const next = new URLSearchParams(params)
-    Object.entries(changes).forEach(([key, value]) =>
-      value ? next.set(key, value) : next.delete(key),
+  const focus = params.get('focus')
+  const toolbar = useRef<HTMLDivElement>(null)
+  const list = useRef<HTMLDivElement>(null)
+  const more = useRef<HTMLButtonElement>(null)
+  const [refining, setRefining] = useState(false)
+  const [width, setWidth] = useState(0)
+  const packed = useMemo(
+    () => (masonry && width > 0 ? packArchive(visible, width) : null),
+    [masonry, visible, width],
+  )
+
+  useLayoutEffect(() => {
+    const bar = toolbar.current!
+    const section = bar.parentElement!
+    const header = document.querySelector<HTMLElement>('.topbar')!
+    const measure = () => {
+      section.style.setProperty('--art-offset', header.offsetHeight + 'px')
+      section.style.setProperty('--art-bar', bar.offsetHeight + 'px')
+      setWidth(bar.clientWidth)
+    }
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(header)
+    observer.observe(bar)
+    return () => observer.disconnect()
+  }, [])
+
+  useLayoutEffect(() => {
+    const selected = toolbar.current?.querySelector<HTMLButtonElement>(
+      '.art-sources [aria-pressed=true]',
     )
-    navigate('/archive/' + (next.size ? '?' + next.toString() : ''), replace)
+    if (selected && selected.parentElement) {
+      const strip = selected.parentElement
+      const left = selected.offsetLeft
+      if (
+        left < strip.scrollLeft ||
+        left + selected.offsetWidth > strip.scrollLeft + strip.clientWidth
+      )
+        strip.scrollLeft = left - (strip.clientWidth - selected.offsetWidth) / 2
+    }
+  }, [site, width])
+
+  const ready = !masonry || !!packed
+  useLayoutEffect(() => {
+    if (!focus || id || !ready) return
+    const target = list.current?.querySelector<HTMLElement>(
+      '[data-art-id="' + CSS.escape(focus) + '"]',
+    )
+    if (!target) return
+    target.focus({ preventScroll: true })
+    const rect = target.getBoundingClientRect()
+    if (
+      rect.top < (toolbar.current?.getBoundingClientRect().bottom ?? 0) ||
+      rect.bottom > window.innerHeight - 66
+    )
+      target.scrollIntoView({ block: 'center' })
+  }, [focus, id, ready, layout])
+
+  const update = useCallback(
+    (changes: Record<string, string>, replace = true) => {
+      const next = new URLSearchParams(params)
+      next.delete('focus')
+      Object.entries(changes).forEach(([key, value]) =>
+        value ? next.set(key, value) : next.delete(key),
+      )
+      navigate('/archive/' + (next.size ? '?' + next.toString() : ''), replace)
+    },
+    [params],
+  )
+
+  useEffect(() => {
+    const button = more.current
+    if (!button || id || !ready || !('IntersectionObserver' in window)) return
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && button.isConnected && !document.querySelector('dialog[open]')) {
+          observer.disconnect()
+          update({ page: String(page + 1) })
+        }
+      },
+      { rootMargin: '0px 0px 320px' },
+    )
+    observer.observe(button)
+    return () => observer.disconnect()
+  }, [page, id, ready, update])
+
+  // Anchor the controls, rather than the whole page, while refining a long result list.
+  const firstResults = () => {
+    const marker = anchor.current
+    if (
+      marker &&
+      marker.getBoundingClientRect().top < (toolbar.current?.getBoundingClientRect().top ?? 0) - 1
+    )
+      marker.scrollIntoView({ block: 'start' })
   }
-  const filter = (key: string, value: string) => update({ [key]: value, page: '', view: '' })
+  const filter = (changes: Record<string, string>) => {
+    firstResults()
+    update({ ...changes, page: '', view: '' })
+  }
   const changePage = (n: number) => {
+    firstResults()
     update({ page: n === 1 ? '' : String(n) }, false)
-    title.current?.scrollIntoView({ block: 'start' })
+  }
+  const firstVisible = () => {
+    const top = toolbar.current?.getBoundingClientRect().bottom ?? 0
+    const cards = list.current?.querySelectorAll<HTMLElement>('[data-art-id]') ?? []
+    for (const card of cards) {
+      if (card.getBoundingClientRect().bottom > top + 16) return card.dataset.artId
+    }
+    return visible[0]?.work.id
+  }
+  const changeLayout = (next: ArchiveLayout) => {
+    if (next === layout) return
+    try {
+      localStorage.setItem(ARCHIVE_LAYOUT_KEY, next)
+    } catch {
+      // URL state alone is enough for the current visit.
+    }
+    const first = firstVisible()
+    const atTop =
+      (list.current?.getBoundingClientRect().top ?? 0) >=
+      (toolbar.current?.getBoundingClientRect().bottom ?? 0)
+    const firstPage = Math.floor(rows.findIndex((r) => r.work.id === first) / ARCHIVE_PAGE_SIZE) + 1
+    update({
+      layout: next,
+      focus: atTop && firstPage <= 1 ? '' : (first ?? ''),
+      page: firstPage <= 1 ? '' : String(firstPage),
+    })
+  }
+  const read = (startId = firstVisible()) => {
+    if (!startId) return
+    const query = new URLSearchParams(params)
+    query.set('layout', layout)
+    navigate(readerPath('archive', startId, query))
   }
   const show = (n: number) => {
     if (n < 0 || n >= rows.length) return
-    const p = Math.floor(n / ARCHIVE_PAGE_SIZE) + 1
+    const p = Math.max(masonry ? page : 1, Math.floor(n / ARCHIVE_PAGE_SIZE) + 1)
     update({ view: rows[n].work.id, page: p === 1 ? '' : String(p) }, current >= 0)
   }
-  const reset = () => navigate('/archive/', true)
+  const reset = () => filter({ site: '', q: '', type: '', year: '', order: '' })
   const selectSibling = (s: ArchiveRow) => {
     const n = rows.findIndex((r) => r.source === s.source)
     if (n >= 0) show(n)
@@ -156,86 +263,141 @@ function Collection({ works, route }: { works: Artwork[]; route: Route }) {
   )
   return (
     <section className="art-archive">
-      <div ref={title} className="page-head art-intro">
+      <div className="page-head art-intro">
         <div>
           <div className="page-eyebrow">Namori / Archive</div>
           <h2 className="page-title">{t('archive.title')}</h2>
           <p className="page-sub">{t('archive.intro')}</p>
         </div>
-        <button
-          className="btn btn-soft"
-          disabled={!rows.length}
-          onClick={() => show(Math.floor(Math.random() * rows.length))}
-        >
-          <Icon name="shuffle" size={16} />
-          {t('archive.random')}
-        </button>
       </div>
-      <div className="art-sources" role="group" aria-label={t('archive.source')}>
-        {(['', ...archiveSites] as const).map((s) => (
+      <div className="art-anchor" ref={anchor} />
+      <div className="art-toolbar" ref={toolbar}>
+        <div className="art-sources" role="group" aria-label={t('archive.source')}>
+          {(['', ...archiveSites] as const).map((s) => (
+            <button
+              key={s}
+              aria-pressed={site === s}
+              onClick={() => filter({ site: s, type: '', year: '' })}
+            >
+              {s ? siteName(s, t('archive.Website')) : t('archive.all')}{' '}
+              <span>{s ? index.countBySite.get(s) : works.length}</span>
+            </button>
+          ))}
+        </div>
+        <div className="art-filters">
+          <label>
+            <Icon name="search" size={16} />
+            <input
+              type="search"
+              data-archive-search
+              aria-label={t('archive.placeholder')}
+              placeholder={t('archive.placeholder')}
+              value={q}
+              onChange={(e) => filter({ q: e.target.value })}
+            />
+          </label>
           <button
-            key={s}
-            aria-pressed={site === s}
-            onClick={() => update({ site: s, page: '', view: '', type: '', year: '' })}
+            className="btn btn-sm art-refine"
+            aria-controls="archive-options"
+            aria-expanded={refining}
+            onClick={() => setRefining(!refining)}
           >
-            {s ? siteName(s, t('archive.Website')) : t('archive.all')}{' '}
-            <span>{s ? index.countBySite.get(s) : works.length}</span>
+            <Icon name="filter" size={14} />
+            {t('archive.refine')}
+            {(year || category || ascending) && (
+              <b>{[year, category, ascending].filter(Boolean).length}</b>
+            )}
           </button>
-        ))}
-      </div>
-      <div className="art-filters">
-        <label>
-          <Icon name="search" size={16} />
-          <input
-            type="search"
-            aria-label={t('archive.placeholder')}
-            placeholder={t('archive.placeholder')}
-            value={q}
-            onChange={(e) => filter('q', e.target.value)}
-          />
-        </label>
-        <select
-          className="select"
-          aria-label={t('archive.allYears')}
-          value={year}
-          onChange={(e) => filter('year', e.target.value)}
-        >
-          <option value="">{t('archive.allYears')}</option>
-          {options.years.map((y) => (
-            <option key={y} value={y}>
-              {y === 'unknown' ? t('archive.unknown') : y}
-            </option>
-          ))}
-        </select>
-        <select
-          className="select"
-          aria-label={t('archive.allTypes')}
-          value={category}
-          onChange={(e) => filter('type', e.target.value)}
-        >
-          <option value="">{t('archive.allTypes')}</option>
-          {options.types.map((c) => (
-            <option key={c} value={c}>
-              {t(categoryKey(c))}
-            </option>
-          ))}
-        </select>
-        <select
-          className="select"
-          aria-label={t('archive.order')}
-          value={ascending ? 'asc' : ''}
-          onChange={(e) => filter('order', e.target.value)}
-        >
-          <option value="">{t('archive.latest')}</option>
-          <option value="asc">{t('archive.earliest')}</option>
-        </select>
-        <button className="btn btn-ghost" onClick={reset}>
-          {t('archive.reset')}
-        </button>
-      </div>
-      <div className="art-results">
-        <span role="status">{t('archive.results', { n: rows.length.toLocaleString(locale) })}</span>
-        {total > 1 && pager}
+          <div id="archive-options" className={'art-options' + (refining ? ' expanded' : '')}>
+            <select
+              className="select"
+              aria-label={t('archive.allYears')}
+              value={year}
+              onChange={(e) => filter({ year: e.target.value })}
+            >
+              <option value="">{t('archive.allYears')}</option>
+              {options.years.map((y) => (
+                <option key={y} value={y}>
+                  {y === 'unknown' ? t('archive.unknown') : y}
+                </option>
+              ))}
+            </select>
+            <select
+              className="select"
+              aria-label={t('archive.allTypes')}
+              value={category}
+              onChange={(e) => filter({ type: e.target.value })}
+            >
+              <option value="">{t('archive.allTypes')}</option>
+              {options.types.map((c) => (
+                <option key={c} value={c}>
+                  {t(categoryKey(c))}
+                </option>
+              ))}
+            </select>
+            <select
+              className="select"
+              aria-label={t('archive.order')}
+              value={ascending ? 'asc' : ''}
+              onChange={(e) => filter({ order: e.target.value })}
+            >
+              <option value="">{t('archive.latest')}</option>
+              <option value="asc">{t('archive.earliest')}</option>
+            </select>
+          </div>
+          <button className="btn btn-ghost btn-sm art-reset" onClick={reset}>
+            {t('archive.reset')}
+          </button>
+        </div>
+        <div className="art-results">
+          <span className="art-count" role="status">
+            {t('archive.results', { n: rows.length.toLocaleString(locale) })}
+          </span>
+          <div className="art-layout" role="group" aria-label={t('archive.layout')}>
+            {(['grid', 'masonry'] as const).map((mode) => (
+              <button
+                key={mode}
+                aria-pressed={layout === mode}
+                aria-label={t(mode === 'grid' ? 'archive.grid' : 'archive.masonry')}
+                title={t(mode === 'grid' ? 'archive.grid' : 'archive.masonry')}
+                onClick={() => changeLayout(mode)}
+              >
+                <Icon name={mode} size={15} />
+                <span>{t(mode === 'grid' ? 'archive.grid' : 'archive.masonry')}</span>
+              </button>
+            ))}
+          </div>
+          <button
+            className="btn btn-ghost btn-sm art-random"
+            data-archive-random
+            aria-label={t('archive.random')}
+            title={t('archive.random')}
+            disabled={!rows.length}
+            onClick={() => show(Math.floor(Math.random() * rows.length))}
+          >
+            <Icon name="dice" size={17} />
+            <span>{t('archive.random')}</span>
+          </button>
+          <button
+            className="btn btn-soft btn-sm art-read"
+            disabled={!rows.length}
+            onClick={() => read()}
+          >
+            <Icon name="book" size={15} />
+            {t('archive.read')}
+          </button>
+          {!masonry && total > 1 && pager}
+          {masonry && (
+            <button
+              className="icon-btn art-top"
+              title={t('archive.backTop')}
+              aria-label={t('archive.backTop')}
+              onClick={() => window.scrollTo(0, 0)}
+            >
+              <Icon name="up" size={17} />
+            </button>
+          )}
+        </div>
       </div>
       {!rows.length ? (
         <Empty
@@ -247,9 +409,19 @@ function Collection({ works, route }: { works: Artwork[]; route: Route }) {
           }
         />
       ) : (
-        <div className="art-grid">
-          {rows.slice(start, start + ARCHIVE_PAGE_SIZE).map(({ work, source: s }, i) => (
-            <button className="art-card" key={work.id} onClick={() => show(start + i)}>
+        <div
+          ref={list}
+          className={packed ? 'art-grid is-masonry' : 'art-grid'}
+          style={packed ? { height: packed.height } : undefined}
+        >
+          {visible.map(({ work, source: s }, i) => (
+            <button
+              className="art-card"
+              key={work.id}
+              data-art-id={work.id}
+              style={packed?.positions[i]}
+              onClick={() => show(start + i)}
+            >
               <span className="art-frame">
                 <img
                   src={mediaUrl(work)}
@@ -281,7 +453,25 @@ function Collection({ works, route }: { works: Artwork[]; route: Route }) {
           ))}
         </div>
       )}
-      {total > 1 && <div className="art-bottom">{pager}</div>}
+      {masonry && rows.length > 0 && (
+        <div className="art-bottom">
+          <span>{t('archive.loaded', { n: end, total: rows.length })}</span>
+          {page < total && (
+            <button
+              className="btn btn-soft"
+              ref={more}
+              onClick={() => update({ page: String(page + 1) })}
+            >
+              {t('archive.loadMore')}
+            </button>
+          )}
+          <button className="btn btn-ghost" onClick={() => window.scrollTo(0, 0)}>
+            <Icon name="up" size={16} />
+            {t('archive.backTop')}
+          </button>
+        </div>
+      )}
+      {!masonry && total > 1 && <div className="art-bottom">{pager}</div>}
       {current >= 0 && (
         <Viewer
           row={rows[current]}
@@ -291,7 +481,8 @@ function Collection({ works, route }: { works: Artwork[]; route: Route }) {
           group={index.groups.get(sourceKey(rows[current].source)) ?? []}
           onMove={show}
           onSelect={selectSibling}
-          onClose={() => update({ view: '' })}
+          onRead={() => read(rows[current].work.id)}
+          onClose={() => update({ view: '', focus: rows[current].work.id })}
         />
       )}
     </section>
@@ -344,10 +535,21 @@ interface ViewerProps {
   total: number
   onMove: (position: number) => void
   onSelect: (s: ArchiveRow) => void
+  onRead: () => void
   onClose: () => void
 }
 
-function Viewer({ row, group, variants, position, total, onMove, onSelect, onClose }: ViewerProps) {
+function Viewer({
+  row,
+  group,
+  variants,
+  position,
+  total,
+  onMove,
+  onSelect,
+  onRead,
+  onClose,
+}: ViewerProps) {
   const { t } = useI18n()
   const ref = useModalDialog()
   const detail = useRef<HTMLDivElement>(null)
@@ -407,7 +609,12 @@ function Viewer({ row, group, variants, position, total, onMove, onSelect, onClo
           >
             <Icon name="right" />
           </button>
-          <button data-initial-focus className="icon-btn" aria-label={t('archive.close')} onClick={onClose}>
+          <button
+            data-initial-focus
+            className="icon-btn"
+            aria-label={t('archive.close')}
+            onClick={onClose}
+          >
             <Icon name="close" />
           </button>
         </div>
@@ -439,6 +646,9 @@ function Viewer({ row, group, variants, position, total, onMove, onSelect, onClo
         </div>
         <div className="art-notes" ref={detail}>
           {source.clip && <p className="page-sub">{t('archive.play')}</p>}
+          <button className="btn btn-soft art-read-here" onClick={onRead}>
+            <Icon name="book" size={16} /> {t('archive.readHere')}
+          </button>
           <SourceInfo src={source} />
           {variants.map((other) => (
             <button

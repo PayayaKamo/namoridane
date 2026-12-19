@@ -1,7 +1,15 @@
 export const archive = {
-  intro:
-    'Browse illustrations, essay images and photos by source. Dates are post or index dates. Diary statistics are separate.',
-  title: 'Artwork archive',
+  intro: 'Browse illustrations, comics and photos by source. Dates follow posts or historical records. Images shared across sites count once in the total.',
+  title: 'Other artwork',
+  layout: 'View',
+  grid: 'Pages',
+  masonry: 'Masonry',
+  read: 'Read',
+  readHere: 'Read from here',
+  refine: 'Filters',
+  loadMore: 'Load more',
+  loaded: '{n} of {total} loaded',
+  backTop: 'Back to top',
   all: 'All',
   source: 'Source',
   Website: 'Former site',

@@ -1,7 +1,15 @@
 export const archive = {
-  intro:
-    'イラスト、エッセイの挿絵、写真を掲載元別に閲覧できます。日付は投稿日または記録日で、絵日記の集計には含まれません。',
-  title: '作品アーカイブ',
+  intro: '掲載元別にイラスト、漫画、挿絵、写真を収録。日付は投稿日または記録日で、同じ画像は一度だけ数えます。',
+  title: 'その他の作品',
+  layout: '表示形式',
+  grid: 'ページ表示',
+  masonry: '連続表示',
+  read: 'めくる',
+  readHere: 'ここからめくる',
+  refine: '絞り込み',
+  loadMore: 'さらに表示',
+  loaded: '{total} 枚中 {n} 枚を表示',
+  backTop: '先頭へ',
   all: 'すべて',
   source: '掲載元',
   Website: '旧サイト',
