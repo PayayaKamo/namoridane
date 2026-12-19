@@ -180,6 +180,38 @@ function Library({ route, articles }: { route: Route; articles: NoteArticle[] })
 
 type CatalogueProps = { articles: NoteArticle[]; result: NoteArticle[]; query: URLSearchParams }
 
+const editions = [
+  { file: 'namori-note.pdf', label: 'notes.pdfNote', hint: 'notes.pdfNoteHint' },
+  { file: 'namori-web.pdf', label: 'notes.pdfWeb', hint: 'notes.pdfWebHint' },
+] as const
+
+export function NoteDownloads() {
+  const { t } = useI18n()
+  return (
+    <div className="notes-downloads" role="group" aria-label={t('notes.pdfDownload')}>
+      <div>
+        <strong>{t('notes.pdfDownload')}</strong>
+        <small>{t('notes.pdfSpecs')}</small>
+      </div>
+      <div className="notes-editions">
+        {editions.map(({ file, label, hint }) => (
+          <a
+            key={file}
+            className="btn"
+            href={import.meta.env.BASE_URL + 'notes-data/' + file}
+            download={file}
+            aria-label={t('notes.pdfDownload') + ' · ' + t(label)}
+            title={t(hint)}
+          >
+            <Icon name="download" size={16} />
+            {t(label)}
+          </a>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 function Catalogue({ articles, result, query }: CatalogueProps) {
   const { t, locale } = useI18n()
   const language = locale === 'zh' ? 'zh' : 'ja'
@@ -271,6 +303,7 @@ function Catalogue({ articles, result, query }: CatalogueProps) {
           <Icon name="right" size={16} />
         </NoteLink>
       </div>
+      <NoteDownloads />
       <div ref={filters} className="notes-filters">
         <div className="notes-topics" role="group" aria-label={t('notes.tagList')}>
           {(['', ...noteTags] as const).map((topic) => (

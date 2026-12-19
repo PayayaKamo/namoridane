@@ -26,7 +26,11 @@
 
 日文原文和插图来自[なもり的 note](https://note.com/namoridane)，每篇附原文链接。中文译文与译注由整理者提供，属于非官方翻译。120 张封面和 178 张文内插图已计入其他作品档案的 2,160 张图片。从档案中打开 note 配图也可以跳回相应文章。
 
-日常构建直接读取 `public/notes-data/index.json`。更新本地随笔时，先更新作品档案，再用 Python 3.10+ 执行 `python scripts/prepare-notes.py "../note_なもり"`。脚本读取归档的 `.work/catalog.json`、`.work/images.json` 和 `译稿/*.json`，对照 `public/art-media/index.json` 检查顺序、出处与图片。随笔只需提交生成的索引。
+**日文随笔集下载**　[note 原文链接版](https://payayakamo.github.io/namoridane/notes-data/namori-note.pdf) · [本站中日对照链接版](https://payayakamo.github.io/namoridane/notes-data/namori-web.pdf)。两版均收录 120 篇日文随笔，A4 共 144 页，每份约 66 MiB。新版篇末的网址和二维码直达本站对应的中日对照页，页眉仍可打开 note 原帖。
+
+日常构建直接读取 `public/notes-data/index.json`。更新本地随笔时，先更新作品档案，再用 Python 3.10+ 执行 `python scripts/prepare-notes.py "../note_なもり"`。脚本读取归档的 `.work/catalog.json`、`.work/images.json` 和 `译稿/*.json`，对照 `public/art-media/index.json` 检查顺序、出处与图片。
+
+更新下载文件时，在已配好原排版工具和字体的 Windows 电脑上安装 `pypdf`，执行 `python scripts/prepare-note-pdfs.py "../note_なもり"`。脚本核对文章编号和逐页链接，将两份 PDF 放入 `public/notes-data/`，更新后与索引一并提交。日常网站构建直接使用这些文件。
 
 ## 相关链接
 
@@ -246,6 +250,7 @@ namoridane/
 │  ├─ build-index.mjs       # 原图 → 派生图 → 索引 → 种子
 │  ├─ build-static-pages.mjs # 栏目、绘日记和随笔 HTML、元数据、站点地图、404.html
 │  ├─ prepare-notes.py      # 校验离线原文、译稿与配图，生成随笔索引
+│  ├─ prepare-note-pdfs.py  # 生成并核对两份日文 PDF
 │  ├─ import-images.mjs     # 新图片批次的增量导入
 │  ├─ import-data.mjs       # 导出 JSON → data/*.json（校验 + 备份）
 │  ├─ ocr-dates.mjs         # 可选日期 OCR（仅 Windows）

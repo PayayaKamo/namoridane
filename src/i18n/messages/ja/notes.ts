@@ -2,6 +2,12 @@ import type { NotesMessages } from '../zh/notes'
 
 export const notes: NotesMessages = {
   title: 'エッセイ',
+  pdfDownload: '日本語版PDFをダウンロード',
+  pdfSpecs: 'A4・全144ページ・各約66 MiB',
+  pdfNote: 'note リンク版',
+  pdfWeb: '日中対訳リンク版',
+  pdfNoteHint: '各エッセイのQRコードとURLから、note の原文を開けます。',
+  pdfWebHint: '各エッセイのQRコードとURLから、当サイトの日中対訳ページを開けます。',
   lead: 'なもり先生が note で綴ったエッセイ {count} 編。日本語の原文と中国語訳を段落ごとに読み比べられます。',
   pick: 'おすすめの一篇',
   resume: '続きから読む',

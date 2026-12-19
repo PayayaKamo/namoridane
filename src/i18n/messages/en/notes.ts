@@ -2,6 +2,12 @@ import type { NotesMessages } from '../zh/notes'
 
 export const notes: NotesMessages = {
   title: 'Essays',
+  pdfDownload: 'Download in Japanese (PDF)',
+  pdfSpecs: 'A4 · 144 pages · About 66 MiB each',
+  pdfNote: 'Links to note',
+  pdfWeb: 'Bilingual site links',
+  pdfNoteHint: 'Each QR code and URL opens the original Japanese essay on note.',
+  pdfWebHint: 'Each QR code and URL opens the essay on this site in Japanese and Chinese.',
   lead: '{count} essays by Namori from note, in Japanese and Chinese. Read either version or compare them paragraph by paragraph.',
   pick: 'Start here',
   resume: 'Continue reading',

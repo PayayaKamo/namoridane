@@ -1,5 +1,11 @@
 export const notes = {
   title: '水母随笔',
+  pdfDownload: '下载日文 PDF',
+  pdfSpecs: 'A4 · 144 页 · 每份约 66 MiB',
+  pdfNote: 'note 原文链接版',
+  pdfWeb: '本站中日对照链接版',
+  pdfNoteHint: '每篇的二维码和网址都指向 note 上的日文原文。',
+  pdfWebHint: '每篇的二维码和网址都指向本站的中日对照阅读页。',
   lead: 'なもり在 note 上写的 {count} 篇随笔。读日文原文、中文译文，或逐段对照。',
   pick: '从这篇读起',
   resume: '继续阅读',

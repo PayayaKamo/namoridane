@@ -26,7 +26,11 @@ React、TypeScript、Vite で構築し、GitHub Pages で公開しています�
 
 各記事から[なもり先生の note](https://note.com/namoridane) の元記事を開けます。中国語訳と訳注は非公式です。表紙 120 枚と本文の挿絵 178 枚は「その他の作品」の 2,160 枚に含まれます。「その他の作品」の note 画像からも該当記事へ移動できます。
 
-通常のビルドでは `public/notes-data/index.json` を読み込みます。記事を更新する場合は、先に作品アーカイブを更新し、Python 3.10 以降で `python scripts/prepare-notes.py "../note_なもり"` を実行してください。ローカルの `.work/catalog.json`、`.work/images.json`、`译稿/*.json` を `public/art-media/index.json` と照合し、掲載順と出典、画像を確認します。エッセイの更新には生成した索引だけをコミットします。
+**日本語版 PDF**　[note リンク版](https://payayakamo.github.io/namoridane/notes-data/namori-note.pdf) · [日中対訳リンク版](https://payayakamo.github.io/namoridane/notes-data/namori-web.pdf)。いずれも日本語の全 120 編を収録しています（A4 判、全 144 ページ、各約 66 MiB）。日中対訳リンク版では、各編の末尾の URL と QR コードから当サイトの対訳ページへ、右上のリンクから note の原文へ移動できます。
+
+通常のビルドでは `public/notes-data/index.json` を読み込みます。記事を更新する場合は、先に作品アーカイブを更新し、Python 3.10 以降で `python scripts/prepare-notes.py "../note_なもり"` を実行してください。ローカルの `.work/catalog.json`、`.work/images.json`、`译稿/*.json` を `public/art-media/index.json` と照合し、掲載順と出典、画像を確認します。
+
+PDF を更新する場合は、元の組版ツールとフォントを用意した Windows 環境に `pypdf` を追加し、`python scripts/prepare-note-pdfs.py "../note_なもり"` を実行します。記事 ID と各ページのリンクを照合し、2 冊を `public/notes-data/` に保存します。更新後は索引と一緒にコミットしてください。通常のビルドでは保存済みのファイルを使います。
 
 ## リンク
 
@@ -246,6 +250,7 @@ namoridane/
 │  ├─ build-index.mjs       # 原本 → 派生画像 → 索引 → シード
 │  ├─ build-static-pages.mjs # セクション・絵日記・エッセイの HTML、メタ情報、サイトマップ、404.html
 │  ├─ prepare-notes.py      # 原文・訳文・画像を照合して索引を作成
+│  ├─ prepare-note-pdfs.py  # 日本語版 PDF 2 冊の作成と照合
 │  ├─ import-images.mjs     # 新しい画像バッチの増分取り込み
 │  ├─ import-data.mjs       # エクスポート JSON → data/*.json（検証 + バックアップ）
 │  ├─ ocr-dates.mjs         # 任意の日付 OCR（Windows のみ）

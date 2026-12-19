@@ -26,7 +26,11 @@ The [catalogue](https://payayakamo.github.io/namoridane/notes/) covers April 6, 
 
 Each essay links to [Namori’s original post on note](https://note.com/namoridane). The Chinese translations and annotations are unofficial. All 120 covers and 178 inline illustrations are already included in the 2,160 images in Other artwork. Open an image from note there to jump to its essay.
 
-Regular builds read `public/notes-data/index.json`. To refresh the essays, update the artwork archive first, then run `python scripts/prepare-notes.py "../note_なもり"` with Python 3.10+. The script checks the local archive’s `.work/catalog.json`, `.work/images.json` and `译稿/*.json` against `public/art-media/index.json` for article order, sources and images. Only the generated essay index needs to be committed.
+**Japanese PDF editions** · [Original note links](https://payayakamo.github.io/namoridane/notes-data/namori-note.pdf) · [Bilingual site links](https://payayakamo.github.io/namoridane/notes-data/namori-web.pdf). Both contain all 120 essays in Japanese (144 A4 pages, about 66 MiB each). The second edition links each essay’s QR code and printed URL to its Japanese and Chinese reading page. The header still links to the original on note.
+
+Regular builds read `public/notes-data/index.json`. To refresh the essays, update the artwork archive first, then run `python scripts/prepare-notes.py "../note_なもり"` with Python 3.10+. The script checks the local archive’s `.work/catalog.json`, `.work/images.json` and `译稿/*.json` against `public/art-media/index.json` for article order, sources and images.
+
+To refresh the downloads, run `python scripts/prepare-note-pdfs.py "../note_なもり"` on the Windows book workstation with the original layout tools, fonts and `pypdf`. It checks the article IDs and page links and places both files in `public/notes-data/`. Commit the PDFs with the index when refreshing the collection. Normal site builds use these files directly.
 
 ## Links
 
@@ -246,6 +250,7 @@ namoridane/
 │  ├─ build-index.mjs       # originals → derivatives → index → seed
 │  ├─ build-static-pages.mjs # Section, diary and essay HTML, SEO, sitemap, 404.html
 │  ├─ prepare-notes.py      # Match offline texts to artwork and write the essay index
+│  ├─ prepare-note-pdfs.py  # Prepare and verify both Japanese PDF editions
 │  ├─ import-images.mjs     # incremental import for new image batches
 │  ├─ import-data.mjs       # exported JSON → data/*.json (validated, backed up)
 │  ├─ ocr-dates.mjs         # optional date OCR (Windows only)
