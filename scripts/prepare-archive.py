@@ -193,6 +193,12 @@ def collect(root):
                       inferred=bool(tid and not r.get('ids')))
         if site == 'Pixiv':
             source.update(pixiv_details(r))
+            # A newly located original can differ only in JPEG metadata. Reuse the
+            # published copy if the offline comparison verified identical pixels.
+            prior = next((v for v in meta.get('alternates', []) if v.get('retain_public_image')), None)
+            if prior and prior.get('recovered_page') == page:
+                add(x, prior['alternate_path'], source, prior['sha256'])
+                continue
         add(x,r['path'],source,r['sha256'])
 
     print('Public source records', dict(sites), 'unique files', len(items))

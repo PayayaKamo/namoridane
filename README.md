@@ -9,7 +9,7 @@ A personal archive of **Namori’s** (なもり) drawings and writing. Find a *Y
 | Collection | Size | Explore |
 | --- | ---: | --- |
 | [Diary gallery](https://payayakamo.github.io/namoridane/gallery/) | 1,037 pages | Browse by date, character or tag and open the original Instagram posts |
-| [Other artwork](https://payayakamo.github.io/namoridane/archive/) | 2,165 images | Filter illustrations, comics and photos from seven sources in a paged grid or masonry layout |
+| [Other artwork](https://payayakamo.github.io/namoridane/archive/) | 2,167 images | Filter illustrations, comics and photos from seven sources in a paged grid or masonry layout |
 | [Essays](https://payayakamo.github.io/namoridane/notes/) | 120 essays | Search Japanese and Chinese text, compare paragraphs and enlarge illustrations |
 
 The diary spans 1,035 distinct dates. The repository contains 1,123 Instagram images. The public diary and its statistics exclude the 86 images identified as other work.
@@ -24,7 +24,7 @@ Start with [絵日記 (Illustrated diary)](https://payayakamo.github.io/namorida
 
 The [catalogue](https://payayakamo.github.io/namoridane/notes/) covers April 6, 2024 to December 31, 2025. Filter by topic, year or month. Press `/` to search titles, paragraphs and captions. Read in Japanese, Chinese or both, use the arrow keys to move between essays, and press Escape to return to the catalogue. The browser remembers your language, font size and last reading position.
 
-Each essay links to [Namori’s original post on note](https://note.com/namoridane). The Chinese translations and annotations are unofficial. All 120 covers and 178 inline illustrations are already included in the 2,165 images in Other artwork. Open an image from note there to jump to its essay.
+Each essay links to [Namori’s original post on note](https://note.com/namoridane). The Chinese translations and annotations are unofficial. All 120 covers and 178 inline illustrations are already included in the 2,167 images in Other artwork. Open an image from note there to jump to its essay.
 
 **Japanese PDF editions** · [Original note links](https://payayakamo.github.io/namoridane/notes-data/namori-note.pdf) · [Bilingual site links](https://payayakamo.github.io/namoridane/notes-data/namori-web.pdf). Both contain all 120 essays in Japanese (144 A4 pages, about 66 MiB each). The second edition links each essay’s QR code and printed URL to its Japanese and Chinese reading page. The header still links to the original on note.
 
@@ -162,7 +162,7 @@ The repository includes Instagram originals in `images/original/`, artwork previ
 | Collections, annotation import/export, excluded items, bulk edits and original-image ZIP downloads | Yes | No |
 | Local JSON write-back | Dev server only | Not compiled in |
 | Instagram images | All 1,123 images in the repository | 1,037 confirmed diary pages |
-| Other artwork | 2,165 images from 7 sources | Same collection, counted separately from the diary |
+| Other artwork | 2,167 images from 7 sources | Same collection, counted separately from the diary |
 | Essays | 120 essays in Japanese with Chinese translations | Same text, illustrations and translator’s notes |
 | UI languages | Chinese / Japanese / English | Chinese / Japanese / English |
 | Deep links | Dev-server fallback | Static HTML for each section, diary page and essay, plus `404.html` |
@@ -441,7 +441,7 @@ Sample values above are illustrative and translated; real stores keep whatever n
 
 ### 3. Essays — `public/notes-data/index.json`
 
-Each of the 120 entries has a note `key`, source URL, publication date, topic, bilingual title, cover, ordered `blocks` and translator’s `notes`. Image blocks reference the same WebP files as the artwork archive. The 120 covers and 178 inline illustrations account for the 298 note images already included in the 2,165 artworks. The essays are counted separately from diary pages and artwork.
+Each of the 120 entries has a note `key`, source URL, publication date, topic, bilingual title, cover, ordered `blocks` and translator’s `notes`. Image blocks reference the same WebP files as the artwork archive. The 120 covers and 178 inline illustrations account for the 298 note images already included in the 2,167 artworks. The essays are counted separately from diary pages and artwork.
 
 The browser remembers the reading language, text size and last reading position under `namori.notes.language`, `namori.notes.size` and `namori.notes.bookmark`.
 
