@@ -434,6 +434,7 @@ function Collection({ works, route }: { works: Artwork[]; route: Route }) {
                 {s.clip && <span className="art-stack">▶ GIF</span>}
                 {s.count && (
                   <span className="art-stack">
+                    {s.presentation === 'page' && t('archive.postCapture')}
                     <Icon name="layers" size={13} />
                     {s.part ? s.part + '/' : ''}
                     {s.count}
@@ -495,7 +496,10 @@ function SourceInfo({ src }: { src: ArchiveSource }) {
     <section className="art-record">
       <div className="art-byline">
         <b>{siteName(src.site, t('archive.Website'))}</b>
-        <span>{src.date || t('archive.unknown')}</span>
+        <span>
+          {src.date || t('archive.unknown')}
+          {src.postedJst && ' · ' + src.postedJst + ' JST'}
+        </span>
       </div>
       {src.title && <p lang="ja">{src.title}</p>}
       <div className="art-attributes">
@@ -509,6 +513,8 @@ function SourceInfo({ src }: { src: ArchiveSource }) {
         )}
         {src.basis && <span>{t(('archive.' + src.basis) as MessageKey)}</span>}
         {src.via && <span>{t(('archive.' + src.via) as MessageKey)}</span>}
+        {src.presentation === 'page' && <strong>{t('archive.postCapture')}</strong>}
+        {src.presentation === 'sequence' && <span>{t('archive.sourceOrder')}</span>}
         {src.small && <strong>{t('archive.small')}</strong>}
       </div>
       <div className="art-links">
@@ -518,8 +524,13 @@ function SourceInfo({ src }: { src: ArchiveSource }) {
             {t('archive.readEssay')}
           </a>
         )}
+        {src.reference && (
+          <a href={src.reference} target="_blank" rel="noopener noreferrer">
+            {t('archive.reference')} ↗
+          </a>
+        )}
         <a href={src.url} target="_blank" rel="noopener noreferrer">
-          {t('archive.link')} ↗
+          {src.site === 'Pixiv' ? t('archive.pixivLink') : t('archive.link')} ↗
         </a>
         {src.related && (
           <a href={src.related} target="_blank" rel="noopener noreferrer">

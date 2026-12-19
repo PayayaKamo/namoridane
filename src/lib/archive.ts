@@ -24,6 +24,9 @@ export interface ArchiveSource {
   part?: number
   count?: number
   via?: 'snapshot' | 'copy'
+  reference?: string
+  postedJst?: string
+  presentation?: 'page' | 'sequence'
   small?: boolean
   related?: string
   clip?: string

@@ -28,6 +28,29 @@ for (const { sha, sources } of source) {
     throw new Error('Unexpected artwork ID ' + id)
   ids.add(id)
   for (const src of sources) {
+    if (src.reference) {
+      const { hostname, pathname, protocol, port, username, password, search, hash } = new URL(
+        src.reference,
+      )
+      const valid =
+        (hostname === 'pixiv.navirank.com' && pathname === '/id/' + src.key + '/') ||
+        (hostname === 'web.archive.org' &&
+          /^\/web\/\d{14}\/https:\/\/www\.pixiv\.net\/artworks\/\d+$/.test(pathname) &&
+          pathname.endsWith('/' + src.key)) ||
+        (hostname === 'news.gamme.com.tw' && /^\/\d+$/.test(pathname)) ||
+        (hostname === 'e-shuushuu.net' && /^\/images\/\d+$/.test(pathname))
+      if (
+        src.site !== 'Pixiv' ||
+        !valid ||
+        protocol !== 'https:' ||
+        port ||
+        username ||
+        password ||
+        search ||
+        hash
+      )
+        throw new Error('Unexpected reference for ' + id)
+    }
     for (const url of [src.url, src.related].filter(Boolean)) {
       const loc = new URL(url)
       if (

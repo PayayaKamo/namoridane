@@ -9,7 +9,7 @@
 | 栏目 | 收录 | 可以这样逛 |
 | --- | ---: | --- |
 | [水母绘图库](https://payayakamo.github.io/namoridane/gallery/) | 1,037 张 | 按日期、角色和标签找画，查看 Instagram 原帖 |
-| [其他作品档案](https://payayakamo.github.io/namoridane/archive/) | 2,160 张 | 从七个来源筛选插画、漫画和照片，切换分页或瀑布流 |
+| [其他作品档案](https://payayakamo.github.io/namoridane/archive/) | 2,165 张 | 从七个来源筛选插画、漫画和照片，切换分页或瀑布流 |
 | [水母随笔](https://payayakamo.github.io/namoridane/notes/) | 120 篇 | 搜索中日文正文，逐段对照原文与译文，放大随文插图 |
 
 绘日记覆盖 1,035 个不同日期。仓库中的 Instagram 归档共有 1,123 张，另有 86 张经核对不属于绘日记，已从公开站点的绘图库与统计中排除。
@@ -24,7 +24,7 @@
 
 [随笔目录](https://payayakamo.github.io/namoridane/notes/)收录了 2024 年 4 月 6 日至 2025 年 12 月 31 日间的文章。按主题或年月筛选，也能按 `/` 搜索标题、正文与图注。进入文章后，切换中文、日文或中日对照，用左右方向键翻篇，按 Esc 回到目录。浏览器会记住字号、阅读语言和上次阅读位置。
 
-日文原文和插图来自[なもり的 note](https://note.com/namoridane)，每篇附原文链接。中文译文与译注由整理者提供，属于非官方翻译。120 张封面和 178 张文内插图已计入其他作品档案的 2,160 张图片。从档案中打开 note 配图也可以跳回相应文章。
+日文原文和插图来自[なもり的 note](https://note.com/namoridane)，每篇附原文链接。中文译文与译注由整理者提供，属于非官方翻译。120 张封面和 178 张文内插图已计入其他作品档案的 2,165 张图片。从档案中打开 note 配图也可以跳回相应文章。
 
 **日文随笔集下载**　[note 原文链接版](https://payayakamo.github.io/namoridane/notes-data/namori-note.pdf) · [本站中日对照链接版](https://payayakamo.github.io/namoridane/notes-data/namori-web.pdf)。两版均收录 120 篇日文随笔，A4 共 144 页，每份约 66 MiB。新版篇末的网址和二维码直达本站对应的中日对照页，页眉仍可打开 note 原帖。
 
@@ -45,6 +45,8 @@
 ## 其他作品档案
 
 [打开其他作品档案](https://payayakamo.github.io/namoridane/archive/)，可按来源、年份和类型筛选 X、Threads、note、Pixiv、Twitpic、DrawTwit 与旧个人站的图片，也可以搜索标题、标签、作品号或帖号。试试 `20959870` 或 `渡せない`。
+
+部分 Pixiv 原帖已无法打开。详情中的「查看存档依据」会带你到可供核对的快照、索引或转载页。例如《[ゆるゆりスノボ](https://payayakamo.github.io/namoridane/archive/?site=Pixiv&q=7962984)》的全景保存在投稿页截图里，两张局部照片按[转载报道](https://news.gamme.com.tw/1465008)中的顺序排列。
 
 - **切换布局**。选择「固定分页」每页显示 36 张，或切换到「瀑布流」连续向下浏览。浏览器会记住选择。
 - **顺序翻阅**。在筛选结果上方点「翻阅」，或打开一张图片点「从这里翻阅」。翻阅时保留筛选条件和排序，点「返回档案」可回到当前图片所在的位置。
@@ -160,7 +162,7 @@ npm run preview      # 预览上一次构建
 | 合集、标注导入导出、排除区、批量编辑和原图 ZIP 下载 | 有 | 无 |
 | 本地 JSON 写回 | 仅 dev server | 不参与编译 |
 | Instagram 图片 | 仓库内全部 1,123 张 | 已确认绘日记 1,037 张 |
-| 其他作品档案 | 7 个来源，共 2,160 张 | 同样收录 2,160 张，与绘日记分开统计 |
+| 其他作品档案 | 7 个来源，共 2,165 张 | 同样收录 2,165 张，与绘日记分开统计 |
 | 水母随笔 | 120 篇日文随笔与中文译文 | 同样提供双语正文、配图和译注 |
 | 界面语言 | 中文 / 日文 / 英文 | 中文 / 日文 / 英文 |
 | 深链 | dev server 回退 | 各栏目、每张绘日记和每篇随笔均有独立 HTML，另有 `404.html` |
@@ -439,7 +441,7 @@ unknown-<原始文件名>.jpg
 
 ### 3. 水母随笔 — `public/notes-data/index.json`
 
-120 篇随笔各自保留 note 文章编号 `key`、原文链接、发布日期、主题、双语标题、封面、按原文顺序排列的正文与插图 `blocks`、译注 `notes`。配图引用作品档案中的 WebP 文件。120 张封面与 178 张正文配图正是其他作品档案 2,160 张中来自 note 的 298 张。随笔单独按篇计数。
+120 篇随笔各自保留 note 文章编号 `key`、原文链接、发布日期、主题、双语标题、封面、按原文顺序排列的正文与插图 `blocks`、译注 `notes`。配图引用作品档案中的 WebP 文件。120 张封面与 178 张正文配图正是其他作品档案 2,165 张中来自 note 的 298 张。随笔单独按篇计数。
 
 浏览器用 `namori.notes.language`、`namori.notes.size` 和 `namori.notes.bookmark` 记录阅读语言、字号与上次阅读位置。
 

@@ -203,6 +203,8 @@ function ArchiveReader({ query }: { query: URLSearchParams }) {
     sourceName,
     source.date || t('archive.unknown'),
     source.basis && t(('archive.' + source.basis) as MessageKey),
+    source.presentation === 'page' && t('archive.postCapture'),
+    source.presentation === 'sequence' && t('archive.sourceOrder'),
     source.count &&
       (source.part
         ? t('archive.part', { n: source.part, count: source.count })

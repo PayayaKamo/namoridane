@@ -29,6 +29,9 @@ const fields = new Set([
   'part',
   'count',
   'via',
+  'reference',
+  'postedJst',
+  'presentation',
   'small',
   'related',
   'inferred',
@@ -94,11 +97,19 @@ describe('公开作品档案', () => {
             assert.equal(typeof value, 'boolean', item.id)
           } else {
             assert.equal(typeof value, 'string', item.id)
-            if (name !== 'url' && name !== 'related') {
+            if (name !== 'url' && name !== 'related' && name !== 'reference') {
               assert.doesNotMatch(value, privatePath, item.id)
               assert.doesNotMatch(value, /https?:\/\//i, item.id)
             }
           }
+        }
+        if (src.postedJst !== undefined) {
+          assert.ok(src.site === 'Pixiv' && src.date && !src.basis, item.id)
+          assert.match(src.postedJst, /^(?:[01]\d|2[0-3]):[0-5]\d$/, item.id)
+        }
+        if (src.presentation !== undefined) {
+          assert.ok(src.site === 'Pixiv' && src.reference && src.part, item.id)
+          assert.ok(['page', 'sequence'].includes(src.presentation), item.id)
         }
         // 部分旧作只知道总页数，不能把未知页码强行设为首页。
         if (src.part !== undefined) assert.ok(src.part <= (src.count ?? 0), item.id)
@@ -128,6 +139,18 @@ describe('公开作品档案', () => {
           assert.ok(src.site === 'X' || src.site === 'Pixiv')
         }
         if (src.inferred) assert.ok(src.related, id)
+        if (src.reference !== undefined) {
+          assert.equal(src.site, 'Pixiv', id)
+          const archive =
+            /^https:\/\/web\.archive\.org\/web\/\d{14}\/(https:\/\/www\.pixiv\.net\/artworks\/\d+)$/
+          assert.ok(
+            src.reference === 'https://pixiv.navirank.com/id/' + src.key + '/' ||
+              src.reference.match(archive)?.[1] === src.url ||
+              (src.key === '7962984' && src.reference === 'https://news.gamme.com.tw/1465008') ||
+              (src.key === '3087174' && src.reference === 'https://e-shuushuu.net/images/143542'),
+            id,
+          )
+        }
         if (src.related !== undefined) {
           assert.match(src.related, /^https:\/\/x\.com\/_namori_\/status\/\d+$/, id)
         }

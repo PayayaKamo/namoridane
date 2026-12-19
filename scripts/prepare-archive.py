@@ -57,6 +57,23 @@ def clean_title(t):
     return ' '.join(re.sub(r'https?://\S+', '', t or '').split())[:240]
 
 
+def pixiv_details(row):
+    # Retain only verified timing and public references. Some original posts are no longer live.
+    meta = row['metadata']
+    key = row['key']
+    reference = meta.get('reference_url')
+    if not reference:
+        if meta.get('metadata_source') == f'https://pixiv.navirank.com/id/{key}/':
+            reference = meta['metadata_source']
+        elif re.fullmatch(r'https://web\.archive\.org/web/\d{14}id_/https://www\.pixiv\.net/artworks/' + re.escape(key), meta.get('metadata_source', '')):
+            reference = meta['metadata_source'].replace('id_/', '/')
+    posted = meta.get('created_at_jst', '')
+    if posted and not re.fullmatch(re.escape(row['date']) + r'T\d\d:\d\d(?::\d\d)?\+09:00', posted):
+        raise ValueError(f'Unexpected Pixiv timestamp for {key}')
+    return dict(reference=reference, postedJst=posted[11:16], presentation=meta.get('presentation'),
+                tags=meta.get('search_tags'))
+
+
 def collect(root):
     items = {}
     sites = Counter()
@@ -130,7 +147,9 @@ def collect(root):
         add(x, filename, dict(site='X', key=key, date=v['date'][:10], url=v['url'], category='动图封面',
                               title=(art or {}).get('title') or v['text'], clip=match[1]), thumb['sha256'])
         if art:
-            add(x, filename, dict(site='Pixiv', key=art['key'], date=art['date'], basis='index', url=art['url'],
+            add(x, filename, dict(site='Pixiv', key=art['key'], date=art['date'],
+                                  basis=None if art['date_basis']=='投稿时间' else 'index', url=art['url'],
+                                  **pixiv_details(art),
                                   title=art['title'],category='动图封面',clip=match[1],
                                   inferred=True, related=v['url']),thumb['sha256'])
     twitpic = {r['key']: r for r in external if r['platform'] == 'Twitpic'
@@ -172,6 +191,8 @@ def collect(root):
                       via='snapshot' if r['origin'].startswith('Wayback') else 'copy',
                       related=f'https://x.com/_namori_/status/{tid}' if tid else '',
                       inferred=bool(tid and not r.get('ids')))
+        if site == 'Pixiv':
+            source.update(pixiv_details(r))
         add(x,r['path'],source,r['sha256'])
 
     print('Public source records', dict(sites), 'unique files', len(items))
