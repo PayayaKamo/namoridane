@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { getLocale, setLocale, translate } from '../src/i18n/core'
-import { parsePath } from '../src/lib/router'
+import { parsePath, pathToUrl } from '../src/lib/router'
 import { routeMeta, SITE_URL } from '../src/lib/seo'
 
 const initialLocale = getLocale()
@@ -9,6 +9,19 @@ afterEach(() => {
   setLocale(initialLocale)
   vi.unstubAllGlobals()
   vi.unstubAllEnvs()
+})
+
+describe('详情链接', () => {
+  it('仅为单张作品目录补齐尾斜线，保留查询串', () => {
+    expect(pathToUrl('/item/DC05eUaz17G')).toBe(pathToUrl('/item/DC05eUaz17G/'))
+    expect(pathToUrl('/item/abc?from=gallery')).toMatch(/item\/abc\/\?from=gallery$/)
+    expect(pathToUrl('/archive/?q=abc')).toMatch(/archive\/\?q=abc$/)
+  })
+
+  it('错误编码的作品编号不会导致应用无法启动', () => {
+    expect(parsePath('/item/%FF/').param).toBe('%FF')
+    expect(parsePath('/item/%41/').param).toBe('A')
+  })
 })
 
 describe('作品档案入口', () => {

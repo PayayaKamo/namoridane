@@ -1,4 +1,6 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type KeyboardEvent, type SyntheticEvent } from 'react'
+import { containDialogKeys, useModalDialog } from '../components/useModalDialog'
+import { applyItemSeo } from '../lib/seo'
 import { useStore } from '../state/store'
 import { navigate, closeItem, siteHref } from '../lib/router'
 import { formatFullDate, formatMonthDay, weekdayLabel } from '../lib/dates'
@@ -15,7 +17,7 @@ import { extractShareUrl } from '../lib/utils'
 import { IS_PUBLIC } from '../lib/appMode'
 import { moveFilesToTrash } from '../lib/trash'
 import { useI18n } from '../i18n'
-import type { DiaryItem, ExternalLinkKind, StudyNotes, Translation } from '../types'
+import type { ExternalLinkKind, StudyNotes, Translation } from '../types'
 
 const BASE = import.meta.env.BASE_URL
 
@@ -135,39 +137,60 @@ export function DetailView({ itemId }: { itemId: string }) {
   }
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
+    if (!item) return
+    const names = (annotation?.tags ?? []).flatMap((id) => {
+      const tag = tagMap.get(id)
+      return tag ? [tag.name] : []
+    })
+    applyItemSeo(item, getDate(item), names)
+  }, [item, annotation?.tags, tagMap, getDate, t])
+
+  const dialog = useModalDialog()
+  const dialogProps = {
+    ref: dialog,
+    className: 'detail-overlay',
+    'aria-label': t('shell.page.item.title'),
+    onCancel(e: SyntheticEvent<HTMLDialogElement>) {
+      e.preventDefault()
+      closeItem()
+    },
+    onKeyDown(e: KeyboardEvent<HTMLDialogElement>) {
+      // Let the app handle help and random selection. Keep navigation and search in the dialog.
+      if (e.key === '?' || e.key.toLowerCase() === 'r') return
+      containDialogKeys(e)
       const target = e.target as HTMLElement
-      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(target?.tagName) || compareOpen || collectionOpen) return
-      if (e.key === 'Escape') {
-        closeItem()
-      } else if (e.key === 'ArrowLeft' && prevItem) {
+      if (
+        e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey || target.isContentEditable ||
+        ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName) || !item
+      ) return
+      if (e.key === 'ArrowLeft' && prevItem) {
         e.preventDefault()
-        navigate(`/item/${prevItem.id}`)
+        navigate('/item/' + prevItem.id + '/')
       } else if (e.key === 'ArrowRight' && nextItem) {
         e.preventDefault()
-        navigate(`/item/${nextItem.id}`)
-      } else if (e.key.toLowerCase() === 'f' && item) {
+        navigate('/item/' + nextItem.id + '/')
+      } else if (!IS_PUBLIC && e.key.toLowerCase() === 'f') {
         toggleFavorite([item.id])
       } else if (e.key === '1') {
         setTab('info')
       } else if (e.key === '2') {
+        setTab('translate')
+      } else if (!IS_PUBLIC && e.key === '3') {
         setTab('study')
       }
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [prevItem, nextItem, item, toggleFavorite, compareOpen, collectionOpen])
+    },
+  }
 
   if (!item || !date) {
     return (
-      <div className="detail-overlay">
+      <dialog {...dialogProps}>
         <div className="detail-missing">
           <p>{t('detail.missing.title')}</p>
-          <button className="btn" onClick={closeItem}>
+          <button data-initial-focus className="btn" onClick={closeItem}>
             {t('common.back')}
           </button>
         </div>
-      </div>
+      </dialog>
     )
   }
 
@@ -196,12 +219,12 @@ export function DetailView({ itemId }: { itemId: string }) {
   const compareItem = compareId ? itemMap.get(compareId) : null
 
   return (
-    <div className="detail-overlay">
+    <dialog {...dialogProps}>
       <div className="detail-shell">
         <div className="detail-topbar">
-          <button className="btn btn-ghost btn-sm" onClick={closeItem}>
+          <button data-initial-focus className="btn btn-ghost btn-sm" onClick={closeItem}>
             <Icon name="close" size={15} />
-            {t('common.close')}
+            <span className="detail-action-label">{t('common.close')}</span>
           </button>
           <span className="detail-position num">
             {index + 1} / {ordered.length}
@@ -217,15 +240,15 @@ export function DetailView({ itemId }: { itemId: string }) {
           <div className="spacer" />
           <a className="btn btn-sm btn-primary" href={originalUrl(item)} download={item.file} title={t('detail.topbar.downloadTitle')}>
             <Icon name="download" size={14} />
-            {t('detail.topbar.download')}
+            <span className="detail-action-label">{t('detail.topbar.download')}</span>
           </a>
-          <button className="btn btn-sm btn-ghost" onClick={share}>
+          <button className="btn btn-sm btn-ghost" title={t('detail.topbar.share')} onClick={share}>
             <Icon name="share" size={14} />
-            {t('detail.topbar.share')}
+            <span className="detail-action-label">{t('detail.topbar.share')}</span>
           </button>
-          <button className="btn btn-sm" onClick={() => navigate(`/reader?start=${item.id}`)}>
+          <button className="btn btn-sm" title={t('detail.topbar.reader')} onClick={() => navigate(`/reader?start=${item.id}`)}>
             <Icon name="book" size={14} />
-            {t('detail.topbar.reader')}
+            <span className="detail-action-label">{t('detail.topbar.reader')}</span>
           </button>
         </div>
 
@@ -702,13 +725,15 @@ export function DetailView({ itemId }: { itemId: string }) {
                       <span>{t('detail.meta.fileName')}</span>
                       <span className="num meta-file">{item.file}</span>
                     </div>
-                    <div className="meta-row">
-                      <span>{t('detail.meta.inferredDate')}</span>
-                      <span className="num">
-                        {item.inferredYear}-{String(item.inferredMonth).padStart(2, '0')}-
-                        {String(item.inferredDay).padStart(2, '0')}
-                      </span>
-                    </div>
+                    {item.inferredYear > 0 && item.inferredMonth > 0 && item.inferredDay > 0 && (
+                      <div className="meta-row">
+                        <span>{t('detail.meta.inferredDate')}</span>
+                        <span className="num">
+                          {item.inferredYear}-{String(item.inferredMonth).padStart(2, '0')}-
+                          {String(item.inferredDay).padStart(2, '0')}
+                        </span>
+                      </div>
+                    )}
                     <div className="faint" style={{ fontSize: 12, marginTop: 6 }}>
                       {t('detail.meta.footnote')}
                     </div>
@@ -718,7 +743,7 @@ export function DetailView({ itemId }: { itemId: string }) {
 
               {tab === 'translate' && (
                 <TranslationPanel
-                  item={item}
+                  key={item.id}
                   value={annotation?.translation}
                   onChange={(next) => setTranslation(item.id, next)}
                   onNotify={notify}
@@ -917,7 +942,7 @@ export function DetailView({ itemId }: { itemId: string }) {
           </div>
         </Modal>
       )}
-    </div>
+    </dialog>
   )
 }
 
@@ -927,13 +952,11 @@ const DEFAULT_TRANSLATION_SLOTS = [
 ]
 
 function TranslationPanel({
-  item,
   value,
   onChange,
   onNotify,
   readOnly = false,
 }: {
-  item: DiaryItem
   value?: Translation
   onChange: (next: Translation | null) => void
   onNotify: (text: string, tone?: 'default' | 'success' | 'error') => void
@@ -946,14 +969,6 @@ function TranslationPanel({
   )
   const [draftOpen, setDraftOpen] = useState(false)
   const draft = value?.sourceDraft ?? ''
-
-  useEffect(() => {
-    setSource(value?.source ?? '')
-    setSlots(
-      value?.slots?.length ? value.slots : DEFAULT_TRANSLATION_SLOTS.map((s) => ({ ...s, text: '' })),
-    )
-    setDraftOpen(false)
-  }, [item.id])
 
   const translated = slots.some((s) => s.text.trim())
   const save = () => {

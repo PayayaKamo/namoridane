@@ -55,9 +55,9 @@ export const shell = {
     item: { eyebrow: 'Detail', title: '作品详情' },
   },
   theme: {
-    switchToLight: '亮色主题',
-    switchToDark: '暗色主题',
-    toggle: '切换主题',
+    system: '跟随浏览器',
+    light: '亮色主题',
+    dark: '暗色主题',
   },
   sidebar: {
     expand: '展开侧栏',

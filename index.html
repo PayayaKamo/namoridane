@@ -14,7 +14,29 @@
     />
     <meta name="author" content="PayaYa" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
-    <meta name="theme-color" content="#171614" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f3ede1" />
+    <script id="initial-theme">
+      // 在样式表和应用加载前设置背景。偏好读取规则与 src/lib/theme.ts 保持一致。
+      ;(() => {
+        let preference = 'system'
+        try {
+          const saved = localStorage.getItem('namori.theme.preference')
+          if (saved === 'light' || saved === 'dark') preference = saved
+          else if (saved === null && localStorage.getItem('namori.theme') === 'light') preference = 'light'
+        } catch {
+          // 无法读取本地存储时仍跟随浏览器
+        }
+        const dark = preference === 'dark' ||
+          (preference === 'system' && window.matchMedia?.('(prefers-color-scheme: dark)').matches)
+        const root = document.documentElement
+        root.dataset.theme = dark ? 'dark' : 'light'
+        root.style.colorScheme = root.dataset.theme
+        const color = dark ? '#171614' : '#f3ede1'
+        root.style.backgroundColor = color
+        document.querySelector('meta[name="theme-color"]').content = color
+      })()
+    </script>
     <link rel="canonical" href="https://payayakamo.github.io/namoridane/" />
 
     <!-- Open Graph：分享到社交平台时的卡片信息 -->
@@ -110,17 +132,6 @@
     <link rel="icon" type="image/png" sizes="192x192" href="./namori_icon-192.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="./namori_icon-180.png" />
     <link rel="shortcut icon" href="./namori_icon.ico" />
-    <script>
-      // 提前应用主题，避免首屏闪白；未保存偏好的访客默认暗色
-      try {
-        var t = 'dark'
-        var saved = localStorage.getItem('namori.theme')
-        if (saved === 'light' || saved === 'dark') t = saved
-        document.documentElement.dataset.theme = t
-      } catch (e) {
-        document.documentElement.dataset.theme = 'dark'
-      }
-    </script>
   </head>
   <body>
     <div id="root"></div>

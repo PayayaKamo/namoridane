@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Icon } from './Icon'
 import { LocaleSwitch } from './LocaleSwitch'
+import { ThemeSwitch } from './ThemeSwitch'
 import { useStore } from '../state/store'
 import { navigate, type Route } from '../lib/router'
 import { effectiveDate, parseDateQuery, dayQueryOf } from '../lib/dates'
@@ -36,8 +37,6 @@ export function Layout({ route, children }: { route: Route; children: ReactNode 
     annotations,
     tags,
     collections,
-    theme,
-    toggleTheme,
     lastDeletion,
     undoDelete,
     notify,
@@ -48,11 +47,21 @@ export function Layout({ route, children }: { route: Route; children: ReactNode 
   const [mobileOpen, setMobileOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   const mobileSearchRef = useRef<HTMLDivElement>(null)
-  const [collapsed, setCollapsed] = useState(() => localStorage.getItem(SIDEBAR_KEY) === '1')
+  const [collapsed, setCollapsed] = useState(() => {
+    try {
+      return localStorage.getItem(SIDEBAR_KEY) === '1'
+    } catch {
+      return false
+    }
+  })
   const [undoVisible, setUndoVisible] = useState(false)
 
   useEffect(() => {
-    localStorage.setItem(SIDEBAR_KEY, collapsed ? '1' : '0')
+    try {
+      localStorage.setItem(SIDEBAR_KEY, collapsed ? '1' : '0')
+    } catch {
+      // 禁用本地存储时侧栏状态仅在当前页面生效
+    }
   }, [collapsed])
 
   useEffect(() => {
@@ -244,10 +253,7 @@ export function Layout({ route, children }: { route: Route; children: ReactNode 
             </div>
           )}
           <LocaleSwitch />
-          <button className="btn btn-soft btn-sm" onClick={toggleTheme} title={t('shell.theme.toggle')}>
-            <Icon name={theme === 'dark' ? 'sun' : 'moon'} size={15} />
-            <span>{theme === 'dark' ? t('shell.theme.switchToLight') : t('shell.theme.switchToDark')}</span>
-          </button>
+          <ThemeSwitch compact />
         </div>
       </aside>
 

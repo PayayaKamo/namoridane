@@ -57,9 +57,9 @@ export const shell: ShellMessages = {
     item: { eyebrow: 'Detail', title: 'Item Detail' },
   },
   theme: {
-    switchToLight: 'Light theme',
-    switchToDark: 'Dark theme',
-    toggle: 'Toggle theme',
+    system: 'Match browser',
+    light: 'Light theme',
+    dark: 'Dark theme',
   },
   sidebar: {
     expand: 'Expand sidebar',

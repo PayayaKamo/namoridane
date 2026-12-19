@@ -22,7 +22,6 @@ import type { ZipProgress } from '../lib/image'
 import { IS_PUBLIC } from '../lib/appMode'
 import { useI18n } from '../i18n'
 import { moveFilesToTrash } from '../lib/trash'
-import { applyItemSeo } from '../lib/seo'
 import type { DiaryItem, FilterState } from '../types'
 
 export function GalleryView({ route }: { route: Route }) {
@@ -48,7 +47,6 @@ export function GalleryView({ route }: { route: Route }) {
     addToStoryline,
     deleteItems,
     getDate,
-    tagMap,
     notify,
   } = useStore()
   const { t } = useI18n()
@@ -75,7 +73,7 @@ export function GalleryView({ route }: { route: Route }) {
   const [selectMode, setSelectMode] = useState(false)
   // 管理端默认只看已确认的绘日记；?diary=all 显示全部条目
   const [diaryOnly, setDiaryOnly] = useState(route.query.get('diary') !== 'all')
-  const [showExcluded, setShowExcluded] = useState(route.query.get('excluded') === '1')
+  const [showExcluded, setShowExcluded] = useState(!IS_PUBLIC && route.query.get('excluded') === '1')
   const [zipState, setZipState] = useState<ZipProgress | null>(null)
   const [zipConfirm, setZipConfirm] = useState<{ items: DiaryItem[]; bytes: number; volumes: number } | null>(null)
   const zipAbortRef = useRef<AbortController | null>(null)
@@ -116,17 +114,6 @@ export function GalleryView({ route }: { route: Route }) {
     setTagFilterOpen(true)
   }, [queryTags])
 
-  // 作品详情使用独立地址：同步标题、描述与分享卡
-  const itemForSeo = route.name === 'item' ? itemMap.get(route.param) : undefined
-  useEffect(() => {
-    if (!itemForSeo) return
-    const tagNames = (annotations[itemForSeo.id]?.tags ?? []).flatMap((id) => {
-      const tag = tagMap.get(id)
-      return tag ? [tag.name] : []
-    })
-    applyItemSeo(itemForSeo, getDate(itemForSeo), tagNames)
-  }, [itemForSeo, annotations, tagMap, getDate])
-
   const activeFilterCount = [
     filter.keyword !== DEFAULT_FILTER.keyword,
     filter.year !== DEFAULT_FILTER.year,
@@ -140,13 +127,11 @@ export function GalleryView({ route }: { route: Route }) {
     !IS_PUBLIC && !diaryOnly,
   ].filter(Boolean).length
 
-  const sourceItems = showExcluded
-    ? excludedItems
-    : IS_PUBLIC
-      ? items
-      : diaryOnly
-        ? confirmedDiaryItems
-        : [...items, ...excludedItems]
+  const sourceItems = useMemo(() => {
+    if (IS_PUBLIC) return items
+    if (showExcluded) return excludedItems
+    return diaryOnly ? confirmedDiaryItems : [...items, ...excludedItems]
+  }, [showExcluded, diaryOnly, items, excludedItems, confirmedDiaryItems])
 
   const filtered = useMemo(
     () =>
@@ -157,7 +142,15 @@ export function GalleryView({ route }: { route: Route }) {
     [sourceItems, annotations, tags, collections, filter],
   )
 
-  const groups = useMemo(() => groupByMonth(filtered, annotations), [filtered, annotations])
+  const groups = useMemo(() => {
+    const months = groupByMonth(filtered, annotations)
+    if (filter.sort === 'diaryAsc') return months
+    // 分组后仍按筛选结果的先后展示各月，日期未知的组始终置底。
+    const order = new Map(filtered.map((item, index) => [item.id, index]))
+    const rank = (group: (typeof months)[number]) =>
+      group.key === 'unknown' ? filtered.length : order.get(group.items[0].id)!
+    return months.sort((a, b) => rank(a) - rank(b))
+  }, [filtered, annotations, filter.sort])
 
   const toggleSelect = (id: string) => {
     setSelected((prev) => {
@@ -244,8 +237,8 @@ export function GalleryView({ route }: { route: Route }) {
   }
 
   const years = useMemo(
-    () => [...new Set(sourceItems.map((i) => i.publishedAt.slice(0, 4)).filter(Boolean))].sort(),
-    [sourceItems],
+    () => [...new Set(sourceItems.map((item) => getDate(item).year).filter(Boolean))].sort((a, b) => a - b),
+    [sourceItems, getDate],
   )
 
   return (
@@ -267,7 +260,7 @@ export function GalleryView({ route }: { route: Route }) {
             {!IS_PUBLIC &&
               !showExcluded &&
               (diaryOnly ? t('browse.gallery.summaryDiaryOnly') : t('browse.gallery.summaryAll'))}
-            {!showExcluded && t('browse.gallery.summaryDefaultSort')}
+            {!showExcluded && filter.sort === DEFAULT_FILTER.sort && t('browse.gallery.summaryDefaultSort')}
             {filter.tagIds.length > 0 && t('browse.gallery.summaryTagFilter', { count: filter.tagIds.length })}
           </div>
         </div>

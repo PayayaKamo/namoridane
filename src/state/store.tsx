@@ -3,6 +3,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -30,8 +31,8 @@ import type {
 } from '../types'
 import { effectiveDate, isValidYmd, publishedDate, suggestedDate } from '../lib/dates'
 import { defaultCharacterTags } from '../lib/constants'
+import { applyTheme, readThemePreference, saveThemePreference, type ThemePreference } from '../lib/theme'
 import {
-  THEME_KEY,
   downloadJson,
   downloadText,
   emptyAnnotation,
@@ -48,7 +49,6 @@ import { uid } from '../lib/utils'
 import { translate } from '../i18n/core'
 import type { CropParams } from '../types'
 
-type Theme = 'light' | 'dark'
 type Tone = 'default' | 'success' | 'error'
 
 interface Toast {
@@ -90,13 +90,13 @@ interface StoreValue {
   characterCovers: Map<string, CharacterCoverView>
   storylines: Storyline[]
   years: string[]
-  theme: Theme
+  themePreference: ThemePreference
   toasts: Toast[]
   /** 本地存储异常：配额不足 / 缓存损坏 / 存储不可用；界面据此常驻提示 */
   storageIssue: StorageIssue | null
   notify: (text: string, tone?: Tone) => void
   dismissToast: (id: string) => void
-  toggleTheme: () => void
+  setThemePreference: (preference: ThemePreference) => void
   retryStorageSave: () => boolean
   exportLocalData: () => void
   exportCorruptBackup: () => void
@@ -164,12 +164,6 @@ export function useStore(): StoreValue {
   return ctx
 }
 
-function currentTheme(): Theme {
-  const stored = localStorage.getItem(THEME_KEY)
-  if (stored === 'light' || stored === 'dark') return stored
-  return 'dark'
-}
-
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [index, setIndex] = useState<LibraryIndex | null>(null)
   const [loading, setLoading] = useState(true)
@@ -180,7 +174,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [data, setData] = useState<UserData>(() => initialLoad.data ?? emptyUserData())
   const [storageIssue, setStorageIssue] = useState<StorageIssue | null>(initialLoad.issue)
   const [lastDeletion, setLastDeletion] = useState<string[] | null>(null)
-  const [theme, setTheme] = useState<Theme>(currentTheme)
+  const [themePreference, setPreference] = useState(readThemePreference)
   const [toasts, setToasts] = useState<Toast[]>([])
   // 缓存损坏或存储不可用时先不改写本地数据，等用户明确操作后再恢复自动保存
   const storageBlockedRef = useRef(initialLoad.issue === 'corrupt' || initialLoad.issue === 'unavailable')
@@ -250,7 +244,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         setSeedReady(true)
       })
     return () => controller.abort()
-  }, [])
+  }, [persist])
 
   // 自动保存（防抖）；缓存损坏时暂停，避免把旧数据直接覆盖掉
   useEffect(() => {
@@ -259,10 +253,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     return () => clearTimeout(timer)
   }, [data, persist])
 
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme
-    localStorage.setItem(THEME_KEY, theme)
-  }, [theme])
+  useLayoutEffect(() => applyTheme(themePreference), [themePreference])
+
+  const setThemePreference = useCallback((preference: ThemePreference) => {
+    setPreference(preference)
+    saveThemePreference(preference)
+  }, [])
 
   const notify = useCallback((text: string, tone: Tone = 'default') => {
     const id = uid('t')
@@ -1034,12 +1030,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       characterCovers,
       storylines: data.storylines,
       years,
-      theme,
+      themePreference,
       toasts,
       storageIssue,
       notify,
       dismissToast,
-      toggleTheme: () => setTheme((t) => (t === 'dark' ? 'light' : 'dark')),
+      setThemePreference,
       retryStorageSave,
       exportLocalData,
       exportCorruptBackup,
@@ -1111,7 +1107,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       tagMap,
       tagUsage,
       years,
-      theme,
+      themePreference,
+      setThemePreference,
       toasts,
       storageIssue,
       notify,

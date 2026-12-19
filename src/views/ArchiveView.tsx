@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { containDialogKeys, useModalDialog } from '../components/useModalDialog'
 import { Icon } from '../components/Icon'
 import { Empty } from '../components/Modal'
 import { useI18n, type MessageKey } from '../i18n'
@@ -348,21 +349,11 @@ interface ViewerProps {
 
 function Viewer({ row, group, variants, position, total, onMove, onSelect, onClose }: ViewerProps) {
   const { t } = useI18n()
-  const ref = useRef<HTMLDialogElement>(null)
+  const ref = useModalDialog()
   const detail = useRef<HTMLDivElement>(null)
   const [zoom, setZoom] = useState(false)
   const { work, source } = row
   const others = work.sources.filter((s) => s !== source)
-  useEffect(() => {
-    const dialog = ref.current!
-    const overflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    dialog.showModal()
-    return () => {
-      dialog.close()
-      document.body.style.overflow = overflow
-    }
-  }, [])
   useEffect(() => {
     setZoom(false)
     if (detail.current) {
@@ -386,8 +377,8 @@ function Viewer({ row, group, variants, position, total, onMove, onSelect, onClo
         if (e.target === e.currentTarget) onClose()
       }}
       onKeyDown={(e) => {
-        e.stopPropagation()
-        if (e.target instanceof HTMLVideoElement) return
+        containDialogKeys(e)
+        if (e.defaultPrevented || e.target instanceof HTMLVideoElement) return
         if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
           e.preventDefault()
           move(position + (e.key === 'ArrowLeft' ? -1 : 1))
@@ -416,7 +407,7 @@ function Viewer({ row, group, variants, position, total, onMove, onSelect, onClo
           >
             <Icon name="right" />
           </button>
-          <button className="icon-btn" aria-label={t('archive.close')} onClick={onClose}>
+          <button data-initial-focus className="icon-btn" aria-label={t('archive.close')} onClick={onClose}>
             <Icon name="close" />
           </button>
         </div>

@@ -853,6 +853,23 @@
 }
 
 /* ---------------- 详情 ---------------- */
+dialog.detail-overlay,
+dialog.overlay {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  color: inherit;
+}
+dialog.overlay:not([open]) {
+  display: none;
+}
+dialog.detail-overlay::backdrop,
+dialog.overlay::backdrop {
+  background: transparent;
+}
 .detail-overlay {
   position: fixed;
   inset: 0;
@@ -863,6 +880,33 @@
   animation: fade-in 0.2s var(--ease);
 }
 
+@media (max-width: 760px) {
+  .detail-topbar .detail-action-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .detail-topbar .btn,
+  .detail-topbar .icon-btn {
+    flex: none;
+    width: clamp(38px, 13vw, 44px);
+    min-width: 0;
+    height: 44px;
+    padding: 0;
+  }
+  .detail-topbar .btn svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+@media (max-width: 410px) {
+  .detail-topbar .detail-position {
+    display: none;
+  }
+}
 .detail-shell {
   height: 100%;
   display: flex;

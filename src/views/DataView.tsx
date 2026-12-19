@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from 'react'
 import { useStore } from '../state/store'
 import { Icon } from '../components/Icon'
 import { Modal } from '../components/Modal'
+import { ThemeSwitch } from '../components/ThemeSwitch'
 import { downloadJson } from '../lib/storage'
 import { downloadBlob } from '../lib/image'
 import { relativeTime } from '../lib/dates'
@@ -44,8 +45,6 @@ export function DataView() {
     loadSeed,
     resetData,
     notify,
-    theme,
-    toggleTheme,
   } = useStore()
   const { t } = useI18n()
   const fileRef = useRef<HTMLInputElement>(null)
@@ -56,7 +55,13 @@ export function DataView() {
   const [purging, setPurging] = useState(false)
   const [writingLocal, setWritingLocal] = useState<'public' | 'review' | null>(null)
   const [translationImporting, setTranslationImporting] = useState(false)
-  const [publishedAt, setPublishedAt] = useState(() => localStorage.getItem(PUBLIC_STAMP_KEY) ?? '')
+  const [publishedAt, setPublishedAt] = useState(() => {
+    try {
+      return localStorage.getItem(PUBLIC_STAMP_KEY) ?? ''
+    } catch {
+      return ''
+    }
+  })
 
   const sizeKb = Math.round(new Blob([JSON.stringify(data)]).size / 1024)
   const annotated = Object.keys(annotations).length
@@ -262,10 +267,7 @@ export function DataView() {
           <div className="page-sub">{t('adminData.page.subtitle')}</div>
         </div>
         <div className="page-actions">
-          <button className="btn" onClick={toggleTheme}>
-            <Icon name={theme === 'dark' ? 'sun' : 'moon'} size={14} />
-            {theme === 'dark' ? t('shell.theme.switchToLight') : t('shell.theme.switchToDark')}
-          </button>
+          <ThemeSwitch />
         </div>
       </div>
 

@@ -1,8 +1,8 @@
-import { useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import type { Route } from '../lib/router'
-import { navigate, siteHref } from '../lib/router'
+import { navigate, openItem, siteHref } from '../lib/router'
 import { useStore } from '../state/store'
-import { effectiveDate, formatMonthDayCN, isoOf, weekdayLabel } from '../lib/dates'
+import { formatMonthDayCN, parseDateQuery, weekdayLabel } from '../lib/dates'
 import { Icon } from '../components/Icon'
 import { Empty, Modal } from '../components/Modal'
 import { TagPicker } from '../components/TagPicker'
@@ -13,8 +13,14 @@ import type { DiaryItem } from '../types'
 const BASE = import.meta.env.BASE_URL
 
 export function DateFindView({ route }: { route: Route }) {
+  const dateKey = `${route.query.get('md')}:${route.query.get('y')}`
+  return <DateResults key={dateKey} route={route} />
+}
+
+function DateResults({ route }: { route: Route }) {
   const {
-    allItems,
+    items,
+    getDate,
     annotations,
     tags,
     dimensions,
@@ -27,15 +33,12 @@ export function DateFindView({ route }: { route: Route }) {
   const { t } = useI18n()
 
   const md = route.query.get('md') ?? ''
-  const [monthPart, dayPart] = md.split('-')
-  const month = Number(monthPart)
-  const day = Number(dayPart)
-  const valid = month >= 1 && month <= 12 && day >= 1 && day <= 31
-  const focusYear = Number(route.query.get('y')) || 0
-  const [includeInferred, setIncludeInferred] = useState(route.query.get('infer') === '1')
-  const [tagIds, setTagIds] = useState<string[]>(
-    () => route.query.get('tags')?.split(',').filter(Boolean) ?? [],
-  )
+  const yearParam = route.query.get('y')
+  const date = /^\d{1,2}-\d{1,2}$/.test(md) ? parseDateQuery(yearParam ? `${yearParam}-${md}` : md) : null
+  const { month = 0, day = 0, year: focusYear = 0 } = date ?? {}
+  const valid = Boolean(date)
+  const includeInferred = !IS_PUBLIC && route.query.get('infer') === '1'
+  const tagIds = useMemo(() => route.query.get('tags')?.split(',').filter(Boolean) ?? [], [route.query])
   const [manualOpen, setManualOpen] = useState<Record<number, boolean>>({})
   const [selectMode, setSelectMode] = useState(false)
   const [selected, setSelected] = useState<Set<string>>(new Set())
@@ -45,27 +48,18 @@ export function DateFindView({ route }: { route: Route }) {
   const [tagModal, setTagModal] = useState(false)
   const [pickTags, setPickTags] = useState<string[]>([])
 
-  const dateOf = (item: DiaryItem) => {
-    const ann = annotations[item.id]
-    if (ann?.date?.confirmed) {
-      return { year: ann.date.year, month: ann.date.month, day: ann.date.day, confirmed: true }
-    }
-    if (!includeInferred) return null
-    const eff = effectiveDate(item, ann)
-    if (!eff.iso) return null
-    return { year: eff.year, month: eff.month, day: eff.day, confirmed: false }
-  }
+  const dateOf = useCallback((item: DiaryItem) => {
+    const d = getDate(item)
+    return d.iso && (d.confirmed || includeInferred) ? d : null
+  }, [getDate, includeInferred])
 
   const matched = useMemo(() => {
     if (!valid) return []
-    return allItems.filter((item) => {
-      const ann = annotations[item.id]
-      if (ann?.excluded) return false
+    return items.filter((item) => {
       const d = dateOf(item)
       return Boolean(d && d.month === month && d.day === day)
     })
-    // dateOf 依赖 includeInferred / annotations
-  }, [allItems, annotations, includeInferred, month, day, valid])
+  }, [items, dateOf, month, day, valid])
 
   const selectedByDim = useMemo(() => {
     const map = new Map<string, string[]>()
@@ -100,8 +94,7 @@ export function DateFindView({ route }: { route: Route }) {
       list.sort((a, b) => (a.publishedAt || '9999').localeCompare(b.publishedAt || '9999') || a.postIndex - b.postIndex)
     }
     return [...map.entries()].sort((a, b) => b[0] - a[0])
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [visible, annotations, includeInferred])
+  }, [visible, dateOf])
 
   const availableTags = useMemo(() => {
     const counts = new Map<string, number>()
@@ -118,35 +111,27 @@ export function DateFindView({ route }: { route: Route }) {
       .filter((group) => group.tags.length > 0)
   }, [matched, annotations, dimensions, tags])
 
-  const syncUrl = (next: { infer?: boolean; tags?: string[] }) => {
+  const datePath = (next: { infer?: boolean; tags?: string[] } = {}) => {
     const params = new URLSearchParams()
     params.set('md', md)
     if (focusYear) params.set('y', String(focusYear))
     if (next.infer ?? includeInferred) params.set('infer', '1')
     const activeTags = next.tags ?? tagIds
     if (activeTags.length) params.set('tags', activeTags.join(','))
-    navigate(`/datefind?${params.toString()}`, true)
+    return `/datefind?${params.toString()}`
   }
 
   const toggleTag = (id: string) => {
     const next = tagIds.includes(id) ? tagIds.filter((t) => t !== id) : [...tagIds, id]
-    setTagIds(next)
-    syncUrl({ tags: next })
+    navigate(datePath({ tags: next }), true)
   }
 
   const toggleInferred = () => {
-    const next = !includeInferred
-    setIncludeInferred(next)
-    syncUrl({ infer: next })
+    navigate(datePath({ infer: !includeInferred }), true)
   }
 
   const copyShare = async () => {
-    const params = new URLSearchParams()
-    params.set('md', md)
-    if (focusYear) params.set('y', String(focusYear))
-    if (includeInferred) params.set('infer', '1')
-    if (tagIds.length) params.set('tags', tagIds.join(','))
-    const url = `${location.origin}${siteHref(`/datefind?${params.toString()}`)}`
+    const url = `${location.origin}${siteHref(datePath())}`
     try {
       await navigator.clipboard.writeText(url)
       notify(t('browse.datefind.shareCopied'), 'success')
@@ -170,7 +155,7 @@ export function DateFindView({ route }: { route: Route }) {
     })
   }
 
-  const selectedIds = [...selected]
+  const selectedIds = visible.filter((item) => selected.has(item.id)).map((item) => item.id)
   const resetSelection = () => {
     setSelected(new Set())
     setSelectMode(false)
@@ -194,12 +179,12 @@ export function DateFindView({ route }: { route: Route }) {
     }
   }
 
-  const openItem = (item: DiaryItem) => {
+  const activateCard = (item: DiaryItem) => {
     if (selectMode) {
       toggleSelect(item.id)
       return
     }
-    navigate(`/item/${item.id}`)
+    openItem(item.id)
   }
 
   const applySelectionTags = () => {
@@ -241,10 +226,12 @@ export function DateFindView({ route }: { route: Route }) {
           </div>
         </div>
         <div className="page-actions">
-          <label className="switch-line">
-            <input type="checkbox" checked={includeInferred} onChange={toggleInferred} />
-            {t('browse.datefind.includeInferred')}
-          </label>
+          {!IS_PUBLIC && (
+            <label className="switch-line">
+              <input type="checkbox" checked={includeInferred} onChange={toggleInferred} />
+              {t('browse.datefind.includeInferred')}
+            </label>
+          )}
           <button className="btn" onClick={copyShare}>
             <Icon name="share" size={14} />
             {t('browse.datefind.share')}
@@ -252,7 +239,7 @@ export function DateFindView({ route }: { route: Route }) {
         </div>
       </div>
 
-      {availableTags.length > 0 && (
+      {(availableTags.length > 0 || tagIds.length > 0) && (
         <section className="datefind-filters">
           {availableTags.map(({ dim, tags: dimTags }) => (
             <div key={dim.id} className="datefind-filter-row">
@@ -277,7 +264,7 @@ export function DateFindView({ route }: { route: Route }) {
             </div>
           ))}
           {tagIds.length > 0 && (
-            <button className="btn btn-ghost btn-sm" onClick={() => { setTagIds([]); syncUrl({ tags: [] }) }}>
+            <button className="btn btn-ghost btn-sm" onClick={() => navigate(datePath({ tags: [] }), true)}>
               {t('browse.datefind.clearFilters')}
             </button>
           )}
@@ -296,11 +283,11 @@ export function DateFindView({ route }: { route: Route }) {
                 : t('browse.datefind.emptyHint')
           }
           action={
-            !includeInferred ? (
+            IS_PUBLIC ? null : !includeInferred ? (
               <button className="btn btn-sm" style={{ marginTop: 16 }} onClick={toggleInferred}>
                 {t('browse.datefind.includeInferredAction')}
               </button>
-            ) : IS_PUBLIC ? null : (
+            ) : (
               <button className="btn btn-sm" style={{ marginTop: 16 }} onClick={() => navigate('/diary-review')}>
                 {t('browse.datefind.goReview')}
               </button>
@@ -309,31 +296,33 @@ export function DateFindView({ route }: { route: Route }) {
         />
       ) : (
         <>
-          <div className="datefind-toolbar">
-            <button
-              className={`btn btn-sm${selectMode ? ' btn-primary' : ''}`}
-              onClick={() => {
-                setSelectMode((v) => !v)
-                setSelected(new Set())
-              }}
-            >
-              <Icon name="checkSquare" size={14} />
-              {selectMode ? t('browse.datefind.exitSelect') : t('browse.datefind.enterSelect')}
-            </button>
-            {selectMode && (
-              <>
-                <span className="faint">{t('common.selectedCount', { count: selectedIds.length })}</span>
-                <button className="btn btn-sm" disabled={!selectedIds.length} onClick={() => setStorylineModal(true)}>
-                  <Icon name="book" size={14} />
-                  {t('browse.datefind.addToStoryline')}
-                </button>
-                <button className="btn btn-sm" disabled={!selectedIds.length} onClick={() => setTagModal(true)}>
-                  <Icon name="tag" size={14} />
-                  {t('browse.datefind.batchTag')}
-                </button>
-              </>
-            )}
-          </div>
+          {!IS_PUBLIC && (
+            <div className="datefind-toolbar">
+              <button
+                className={`btn btn-sm${selectMode ? ' btn-primary' : ''}`}
+                onClick={() => {
+                  setSelectMode((v) => !v)
+                  setSelected(new Set())
+                }}
+              >
+                <Icon name="checkSquare" size={14} />
+                {selectMode ? t('browse.datefind.exitSelect') : t('browse.datefind.enterSelect')}
+              </button>
+              {selectMode && (
+                <>
+                  <span className="faint">{t('common.selectedCount', { count: selectedIds.length })}</span>
+                  <button className="btn btn-sm" disabled={!selectedIds.length} onClick={() => setStorylineModal(true)}>
+                    <Icon name="book" size={14} />
+                    {t('browse.datefind.addToStoryline')}
+                  </button>
+                  <button className="btn btn-sm" disabled={!selectedIds.length} onClick={() => setTagModal(true)}>
+                    <Icon name="tag" size={14} />
+                    {t('browse.datefind.batchTag')}
+                  </button>
+                </>
+              )}
+            </div>
+          )}
 
           {groups.map(([year, list]) => (
             <section key={year} className={`datefind-group${focusYear === year ? ' focus' : ''}`}>
@@ -349,19 +338,19 @@ export function DateFindView({ route }: { route: Route }) {
                     const d = dateOf(item)
                     if (!d) return null
                     const ann = annotations[item.id]
-                    const weekday = weekdayLabel(isoOf(d.year, d.month, d.day))
+                    const weekday = weekdayLabel(d.iso)
                     const captionOpen = openCaptions.has(item.id)
                     const isSelected = selected.has(item.id)
                     return (
                       <article
                         key={item.id}
                         className={`date-card${selectMode ? ' selectable' : ''}${isSelected ? ' selected' : ''}`}
-                        onClick={() => openItem(item)}
+                        onClick={() => activateCard(item)}
                         tabIndex={0}
                         onKeyDown={(e) => {
-                          if (e.key === 'Enter' || e.key === ' ') {
+                          if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
                             e.preventDefault()
-                            openItem(item)
+                            activateCard(item)
                           }
                         }}
                       >

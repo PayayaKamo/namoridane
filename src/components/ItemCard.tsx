@@ -31,6 +31,15 @@ export function ItemCard({
 
   return (
     <figure
+      role={selectable ? undefined : 'button'}
+      tabIndex={selectable ? undefined : 0}
+      aria-label={selectable ? undefined : t('shell.card.imageAlt', { date: date.iso })}
+      onKeyDown={(e) => {
+        if (!selectable && (e.key === 'Enter' || e.key === ' ')) {
+          e.preventDefault()
+          openItem(item.id)
+        }
+      }}
       className={`item-card${selected ? ' selected' : ''}`}
       onClick={(e) => {
         if (selectable) {

@@ -1,6 +1,5 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
-import { useRoute } from './lib/router'
-import { navigate } from './lib/router'
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { navigate, parsePath, useRoute } from './lib/router'
 import { useStore } from './state/store'
 import { useI18n } from './i18n'
 import { Layout } from './components/Layout'
@@ -111,6 +110,12 @@ export default function App() {
   const { loading, error, toasts, dismissToast, items } = useStore()
   const { t } = useI18n()
   const route = useRoute()
+  // Keep the invoking page mounted, including its filters, scroll position and focused card.
+  const background = useRef(route.name === 'item' ? parsePath('/gallery') : route)
+  useLayoutEffect(() => {
+    if (route.name !== 'item') background.current = route
+  }, [route])
+  const page = route.name === 'item' ? background.current : route
   const [shortcutsOpen, setShortcutsOpen] = useState(false)
 
   useEffect(() => {
@@ -155,9 +160,9 @@ export default function App() {
 
   return (
     <>
-      <Layout route={route}>
-        <ErrorBoundary key={`${route.name}:${route.param}`}>
-          <CurrentView route={route} />
+      <Layout route={page}>
+        <ErrorBoundary key={`${page.name}:${page.param}`}>
+          <CurrentView route={page} />
         </ErrorBoundary>
       </Layout>
       {route.name === 'item' && route.param && (
@@ -180,7 +185,7 @@ function ShortcutPanel({ onClose }: { onClose: () => void }) {
     ['Esc', t('shell.shortcuts.close')],
     ['/', t('shell.shortcuts.focusSearch')],
     ['R', t('shell.shortcuts.random')],
-    ['F', t('shell.shortcuts.favorite')],
+    ...(__APP_MODE__ === 'public' ? [] : [['F', t('shell.shortcuts.favorite')] as [string, string]]),
     ['1 / 2', t('shell.shortcuts.tabs')],
     ['?', t('shell.shortcuts.panel')],
   ]

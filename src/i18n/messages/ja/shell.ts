@@ -57,9 +57,9 @@ export const shell: ShellMessages = {
     item: { eyebrow: 'Detail', title: '作品詳細' },
   },
   theme: {
-    switchToLight: 'ライトテーマ',
-    switchToDark: 'ダークテーマ',
-    toggle: 'テーマを切り替え',
+    system: 'ブラウザに合わせる',
+    light: 'ライトテーマ',
+    dark: 'ダークテーマ',
   },
   sidebar: {
     expand: 'サイドバーを展開',

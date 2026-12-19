@@ -13,7 +13,8 @@ A fully static, front-end-only site for browsing, curating and re-reading the da
 - **Local-first**: annotations live in `localStorage` and travel as JSON; there is no backend, database or account
 - **Client-side search**: multi-field, multi-keyword, typo-tolerant, with highlighted snippets, keyboard control and recent searches
 - **Streaming batch downloads**: selected originals are packed into split ZIP volumes with progress and cancellation
-- **Default dark theme**, light theme available and remembered per browser
+- **Follow browser colors by default**. Choose light, dark, or automatic in the sidebar.
+- Open a gallery card with Enter or Space. Focus starts on Close. Tab and Shift+Tab stay in the current dialog. Escape dismisses one layer and returns focus to the opener.
 - **PC-first**, with phone layouts for home, calendar, gallery, reading and detail pages
 - 17 placeholder character avatars from the *Yuru Yuri* cast
 
@@ -226,7 +227,7 @@ namoridane/
 
 | Module | Description |
 | --- | --- |
-| Brand & theme | Site icon `namori_icon.webp` (WebP first, PNG/ICO fallbacks); name Namori Diary; dark theme by default with no first-paint flash, light theme remembered once chosen |
+| Brand & theme | Namori Diary uses `namori_icon.webp` with PNG/ICO fallbacks. The theme is applied before first paint and tracks browser changes in automatic mode. Manual preferences are saved in the current browser. |
 | Interface languages | Complete Chinese / Japanese / English message catalogs; locale from the saved choice or the browser, switchable in the sidebar and via a compact top-bar cycle, remembered per browser; `<html lang>`, document title and `Intl` formatting follow |
 | URLs & sharing | History API routing with `/item/<id>/` for every artwork; old `#/…` links rewritten in place; prerendered pages with canonical, Open Graph and JSON-LD, `sitemap.xml` and a `404.html` fallback |
 | Home | Archive totals and coverage years; **daily pick = same month & day in any year** (deterministic per day), labelled with its full date, falling back to the latest confirmed diary page; editorial year/tag overview |

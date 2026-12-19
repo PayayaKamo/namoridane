@@ -1,4 +1,5 @@
-import { useEffect, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
+import { containDialogKeys, useModalDialog } from './useModalDialog'
 import { createPortal } from 'react-dom'
 import { Icon } from './Icon'
 import { useI18n } from '../i18n'
@@ -21,20 +22,22 @@ export function Modal({
   bare?: boolean
 }) {
   const { t } = useI18n()
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.stopPropagation()
-        onClose()
-      }
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [onClose])
+  const ref = useModalDialog()
 
   return createPortal(
-    <div className="overlay" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className={`modal${wide ? ' wide' : ''}`} role="dialog" aria-modal="true">
+    <dialog
+      ref={ref}
+      className="overlay"
+      aria-label={title}
+      onMouseDown={(e) => e.target === e.currentTarget && onClose()}
+      onKeyDown={containDialogKeys}
+      onCancel={(event) => {
+        event.preventDefault()
+        event.stopPropagation()
+        onClose()
+      }}
+    >
+      <div className={`modal${wide ? ' wide' : ''}`}>
         {!bare && (
           <div className="modal-head">
             <div>
@@ -49,7 +52,7 @@ export function Modal({
         <div className="modal-body">{children}</div>
         {footer && <div className="modal-foot">{footer}</div>}
       </div>
-    </div>,
+    </dialog>,
     document.body,
   )
 }
@@ -62,8 +65,8 @@ export function Toasts({
   onDismiss: (id: string) => void
 }) {
   if (!toasts.length) return null
-  return (
-    <div className="toast-stack">
+  const stack = (
+    <div className="toast-stack" role="status">
       {toasts.map((t) => (
         <div key={t.id} className={`toast ${t.tone}`} onClick={() => onDismiss(t.id)}>
           <Icon name={t.tone === 'error' ? 'info' : 'check'} size={16} />
@@ -72,6 +75,8 @@ export function Toasts({
       ))}
     </div>
   )
+  const active = document.activeElement?.closest('dialog[open]')
+  return active ? createPortal(stack, active) : stack
 }
 
 export function Empty({ icon = 'image', title, hint, action }: { icon?: string; title: string; hint?: string; action?: ReactNode }) {

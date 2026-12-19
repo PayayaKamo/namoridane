@@ -62,7 +62,13 @@ export function parsePath(path: string): Route {
   const segments = pathPart.split('/').filter(Boolean)
   const first = (segments[0] || 'home') as RouteName
   const name = KNOWN.includes(first) ? first : 'home'
-  return { name, param: segments[1] ? decodeURIComponent(segments[1]) : '', query: new URLSearchParams(queryPart) }
+  let param = segments[1] ?? ''
+  try {
+    param = decodeURIComponent(param)
+  } catch {
+    // Invalidly encoded shared links should show the missing item view, not crash the app.
+  }
+  return { name, param, query: new URLSearchParams(queryPart) }
 }
 
 /** 读取当前地址栏对应站内路径（去掉部署子路径，保留查询串） */
@@ -77,7 +83,8 @@ export function currentPath(): string {
 /** 把站内路径转换为可直接写入地址栏的 URL */
 export function pathToUrl(path: string): string {
   const normalized = path.startsWith('/') ? path : `/${path}`
-  return `${BASE_PATH.replace(/\/$/, '')}${normalized}`
+  const pathWithSlash = normalized.replace(/^\/item\/([^/?#]+)(?=$|[?#])/, '/item/$1/')
+  return `${BASE_PATH.replace(/\/$/, '')}${pathWithSlash}`
 }
 
 /** 站内链接：用于 <a href>，保持可复制、可被无 JS 环境识别 */
@@ -107,6 +114,7 @@ if (typeof window !== 'undefined') migrateLegacyHash()
 
 export function navigate(path: string, replace = false): void {
   const target = pathToUrl(path)
+  if (path.startsWith('/item/')) rememberView()
   if (`${window.location.pathname}${window.location.search}${window.location.hash}` === target) return
   if (replace) history.replaceState(history.state, '', target)
   else history.pushState(history.state, '', target)
@@ -159,7 +167,6 @@ export function rememberView(): void {
 }
 
 export function openItem(id: string): void {
-  rememberView()
   navigate(`/item/${id}/`)
 }
 
