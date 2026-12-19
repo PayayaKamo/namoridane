@@ -118,6 +118,10 @@ export function HomeView() {
               {t('home.hero.openGallery')}
               <Icon name="right" size={14} />
             </button>
+            <button className="btn btn-lg btn-ghost" onClick={() => navigate2('/archive/')}>
+              {t('shell.nav.archive')}
+              <Icon name="right" size={14} />
+            </button>
           </div>
         </div>
         {daily && dailyDate && (

@@ -103,11 +103,27 @@ function setItemJsonLd(payload: unknown | null): void {
   if (!existing) document.head.appendChild(script)
 }
 
+export function routeMeta(name: RouteName): PageMeta & { url: string } {
+  if (name === 'archive') {
+    return {
+      title: `${translate('shell.page.archive.title')} · ${translate('shell.siteTitle')}`,
+      description: translate('shell.page.archive.description'),
+      url: `${SITE_URL}archive/`,
+    }
+  }
+  const meta = ROUTE_META[name] ?? ROUTE_META.home!
+  return {
+    title: name === 'home' ? translate('shell.siteTitle') : meta.title,
+    description: meta.description,
+    url: SITE_URL,
+  }
+}
+
 /** 路由级标题、描述与分享卡（作品详情由 GalleryView 单独覆盖） */
 export function applyRouteSeo(route: AppRoute): void {
   if (route.name === 'item') return
-  const meta = ROUTE_META[route.name] ?? ROUTE_META.home!
-  const url = SITE_URL
+  const meta = routeMeta(route.name)
+  const { url } = meta
   document.title = meta.title
   setMeta('name', 'description', meta.description)
   setMeta('property', 'og:type', 'website')

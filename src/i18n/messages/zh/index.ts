@@ -10,6 +10,7 @@ import { adminData } from './adminData'
 import { adminOrg } from './adminOrg'
 import { lib } from './lib'
 import { about } from './about'
+import { archive } from './archive'
 
 export const zh = {
   common,
@@ -24,6 +25,7 @@ export const zh = {
   adminOrg,
   lib,
   about,
+  archive,
 }
 
 export type Messages = typeof zh

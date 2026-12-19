@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
+import { useI18n } from '../i18n'
 import { applyRouteSeo } from './seo'
 
 export type RouteName =
   | 'home'
   | 'calendar'
   | 'gallery'
+  | 'archive'
   | 'search'
   | 'reader'
   | 'stats'
@@ -32,6 +34,7 @@ const KNOWN: RouteName[] = [
   'home',
   'calendar',
   'gallery',
+  'archive',
   'search',
   'reader',
   'stats',
@@ -100,7 +103,7 @@ export function migrateLegacyHash(): boolean {
   return true
 }
 
-migrateLegacyHash()
+if (typeof window !== 'undefined') migrateLegacyHash()
 
 export function navigate(path: string, replace = false): void {
   const target = pathToUrl(path)
@@ -111,10 +114,11 @@ export function navigate(path: string, replace = false): void {
 }
 
 export function useRoute(): Route {
+  const { locale } = useI18n()
   const [route, setRoute] = useState<Route>(() => parsePath(currentPath()))
   useEffect(() => {
     applyRouteSeo(route)
-  }, [route])
+  }, [route, locale])
   useEffect(() => {
     const onChange = () => setRoute(parsePath(currentPath()))
     const onHashChange = () => {

@@ -21,6 +21,11 @@ const ROUTES = [
     description: '按年份与月份浏览 Namori 的全部手绘水母绘日记，可按标签、角色与翻译状态筛选。',
   },
   {
+    dir: 'archive',
+    title: '作品档案 · 水母绘日记 · Namori Diary',
+    description: '浏览 Namori（なもり）在 X、pixiv、Threads 和 note 等平台发布的插画、漫画与随笔，查看发布日期和原帖出处。',
+  },
+  {
     dir: 'calendar',
     title: '日历 · 水母绘日记 Namori Diary',
     description: '用日历方式翻阅 Namori 的水母绘日记，看看每一天画了什么。',

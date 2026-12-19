@@ -13,6 +13,7 @@ export const shell: ShellMessages = {
     home: 'Overview',
     calendar: 'Calendar',
     gallery: 'Gallery',
+    archive: 'Artwork archive',
     storylines: 'Storylines',
     reader: 'Reader',
     search: 'Search',
@@ -33,6 +34,11 @@ export const shell: ShellMessages = {
     home: { eyebrow: 'Overview', title: 'Overview' },
     calendar: { eyebrow: 'Calendar', title: 'Calendar' },
     gallery: { eyebrow: 'Gallery', title: 'Gallery' },
+    archive: {
+      eyebrow: 'Archive',
+      title: 'Artwork archive',
+      description: 'Browse illustrations, comics, and sketches by Namori (なもり) from X, pixiv, Threads, and note, with publication dates and links to the original posts.',
+    },
     reader: { eyebrow: 'Diary', title: 'Reader' },
     search: { eyebrow: 'Search', title: 'Search & Filter' },
     tags: { eyebrow: 'Tags', title: 'Tags' },
@@ -90,6 +96,7 @@ export const shell: ShellMessages = {
   app: {
     loading: 'Loading Namori Diary…',
     adminLoading: 'Loading admin tools…',
+    archiveLoading: 'Loading the artwork archive…',
     noIndexTitle: 'Image index not found',
     noIndexHintBefore: 'Run',
     noIndexHintAfter: 'in the project directory to generate the index and derivatives, then reload the page. ({error})',

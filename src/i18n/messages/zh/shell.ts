@@ -11,6 +11,7 @@ export const shell = {
     home: '概览',
     calendar: '日历',
     gallery: '图库',
+    archive: '作品档案',
     storylines: '故事线',
     reader: '翻阅',
     search: '搜索',
@@ -31,6 +32,11 @@ export const shell = {
     home: { eyebrow: 'Overview', title: '概览' },
     calendar: { eyebrow: 'Calendar', title: '日历' },
     gallery: { eyebrow: 'Gallery', title: '图库' },
+    archive: {
+      eyebrow: 'Archive',
+      title: '作品档案',
+      description: '浏览 Namori（なもり）在 X、pixiv、Threads 和 note 等平台发布的插画、漫画与随笔，查看发布日期和原帖出处。',
+    },
     reader: { eyebrow: 'Diary', title: '翻阅' },
     search: { eyebrow: 'Search', title: '搜索与筛选' },
     tags: { eyebrow: 'Tags', title: '标签' },
@@ -88,6 +94,7 @@ export const shell = {
   app: {
     loading: '正在载入水母绘日记…',
     adminLoading: '正在载入管理功能…',
+    archiveLoading: '正在载入作品档案…',
     noIndexTitle: '没有找到图片索引',
     noIndexHintBefore: '请在项目目录运行',
     noIndexHintAfter: '生成索引与衍生图，然后刷新页面。（{error}）',

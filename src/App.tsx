@@ -20,6 +20,8 @@ import { StatsView } from './views/StatsView'
 import { AboutView } from './views/AboutView'
 import { DetailView } from './views/DetailView'
 
+const ArchiveView = lazy(() => import('./views/ArchiveView').then((m) => ({ default: m.ArchiveView })))
+
 // 管理端视图只在 admin 构建中打包；public 构建会把下面的分支整体折叠掉。
 const ReviewView =
   __APP_MODE__ === 'public' ? null : lazy(() => import('./views/ReviewView').then((m) => ({ default: m.ReviewView })))
@@ -42,18 +44,18 @@ const CharacterTaggingView =
         import('./views/CharacterTaggingView').then((m) => ({ default: m.CharacterTaggingView })),
       )
 
-function AdminFallback() {
+function ViewFallback({ admin = false }: { admin?: boolean }) {
   const { t } = useI18n()
   return (
     <div className="loading-screen">
       <div className="spinner" />
-      {t('shell.app.adminLoading')}
+      {t(admin ? 'shell.app.adminLoading' : 'shell.app.archiveLoading')}
     </div>
   )
 }
 
 function adminOnly(view: JSX.Element | null, fallback: JSX.Element = <HomeView />) {
-  return view ? <Suspense fallback={<AdminFallback />}>{view}</Suspense> : fallback
+  return view ? <Suspense fallback={<ViewFallback admin />}>{view}</Suspense> : fallback
 }
 
 function CurrentView({ route }: { route: ReturnType<typeof useRoute> }) {
@@ -64,6 +66,12 @@ function CurrentView({ route }: { route: ReturnType<typeof useRoute> }) {
       return <CalendarView route={route} />
     case 'gallery':
       return <GalleryView route={route} />
+    case 'archive':
+      return (
+        <Suspense fallback={<ViewFallback />}>
+          <ArchiveView route={route} />
+        </Suspense>
+      )
     case 'search':
       return <SearchView route={route} />
     case 'review':

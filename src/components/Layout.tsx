@@ -8,7 +8,16 @@ import { IS_PUBLIC } from '../lib/appMode'
 import { restoreFilesFromTrash } from '../lib/trash'
 import { useI18n, type MessageKey } from '../i18n'
 
-const PUBLIC_PATHS = new Set(['/', '/calendar', '/gallery', '/storylines', '/reader', '/search', '/characters', '/stats', '/about'])
+const PUBLIC_PATHS = new Set([
+  '/', '/calendar', '/gallery', '/archive/', '/storylines', '/reader', '/search', '/characters', '/stats', '/about',
+])
+const NAV_PATHS: Partial<Record<Route['name'], string>> = {
+  home: '/',
+  archive: '/archive/',
+  collection: '/collections',
+  storyline: '/storylines',
+  item: '',
+}
 const SIDEBAR_KEY = 'namori.sidebar.collapsed'
 
 interface NavEntry {
@@ -35,7 +44,7 @@ export function Layout({ route, children }: { route: Route; children: ReactNode 
   } = useStore()
   const { t } = useI18n()
   const searchRef = useRef<HTMLInputElement>(null)
-  const [term, setTerm] = useState(route.query.get('q') ?? '')
+  const [term, setTerm] = useState(route.name === 'archive' ? '' : route.query.get('q') ?? '')
   const [mobileOpen, setMobileOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   const mobileSearchRef = useRef<HTMLDivElement>(null)
@@ -111,6 +120,7 @@ export function Layout({ route, children }: { route: Route; children: ReactNode 
         { path: '/', label: t('shell.nav.home'), icon: 'home' },
         { path: '/calendar', label: t('shell.nav.calendar'), icon: 'calendar' },
         { path: '/gallery', label: t('shell.nav.gallery'), icon: 'gallery', count: items.length },
+        { path: '/archive/', label: t('shell.nav.archive'), icon: 'layers' },
         { path: '/storylines', label: t('shell.nav.storylines'), icon: 'book' },
         { path: '/reader', label: t('shell.nav.reader'), icon: 'book' },
         { path: '/search', label: t('shell.nav.search'), icon: 'search' },
@@ -144,16 +154,7 @@ export function Layout({ route, children }: { route: Route; children: ReactNode 
         .filter((group) => group.items.length > 0)
     : groups
 
-  const activePath =
-    route.name === 'collection'
-      ? '/collections'
-      : route.name === 'storyline'
-        ? '/storylines'
-        : route.name === 'item'
-          ? ''
-          : route.name === 'home'
-            ? '/'
-            : `/${route.name}`
+  const activePath = NAV_PATHS[route.name] ?? `/${route.name}`
 
   const meta = {
     eyebrow: t(`shell.page.${route.name}.eyebrow` as MessageKey),
@@ -205,6 +206,7 @@ export function Layout({ route, children }: { route: Route; children: ReactNode 
                   key={entry.path}
                   href={`#${entry.path}`}
                   className={`nav-item${activePath === entry.path ? ' active' : ''}`}
+                  aria-current={activePath === entry.path ? 'page' : undefined}
                   title={entry.label}
                   onClick={() => setMobileOpen(false)}
                 >

@@ -11,6 +11,7 @@ import { adminData } from './adminData'
 import { adminOrg } from './adminOrg'
 import { lib } from './lib'
 import { about } from './about'
+import { archive } from './archive'
 
 export const en: Messages = {
   common,
@@ -25,4 +26,5 @@ export const en: Messages = {
   adminOrg,
   lib,
   about,
+  archive,
 }

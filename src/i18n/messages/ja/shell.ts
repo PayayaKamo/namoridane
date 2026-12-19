@@ -13,6 +13,7 @@ export const shell: ShellMessages = {
     home: '概要',
     calendar: 'カレンダー',
     gallery: 'ギャラリー',
+    archive: '作品アーカイブ',
     storylines: 'ストーリー',
     reader: 'めくる',
     search: '検索',
@@ -33,6 +34,11 @@ export const shell: ShellMessages = {
     home: { eyebrow: 'Overview', title: '概要' },
     calendar: { eyebrow: 'Calendar', title: 'カレンダー' },
     gallery: { eyebrow: 'Gallery', title: 'ギャラリー' },
+    archive: {
+      eyebrow: 'Archive',
+      title: '作品アーカイブ',
+      description: 'なもり先生が X、pixiv、Threads、note などで公開したイラストや漫画、らくがきを、投稿日や元の投稿とあわせてご覧いただけます。',
+    },
     reader: { eyebrow: 'Diary', title: 'めくる' },
     search: { eyebrow: 'Search', title: '検索と絞り込み' },
     tags: { eyebrow: 'Tags', title: 'タグ' },
@@ -90,6 +96,7 @@ export const shell: ShellMessages = {
   app: {
     loading: 'Namori Diary を読み込み中…',
     adminLoading: '管理機能を読み込み中…',
+    archiveLoading: '作品アーカイブを読み込み中…',
     noIndexTitle: '画像インデックスが見つかりません',
     noIndexHintBefore: 'プロジェクトのディレクトリで',
     noIndexHintAfter: 'を実行してインデックスと派生画像を生成し、ページを再読み込みしてください。（{error}）',

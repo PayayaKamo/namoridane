@@ -26,6 +26,14 @@ A fully static, front-end-only site for browsing, curating and re-reading the da
 
 ---
 
+## Artwork archive
+
+[Browse the archive](https://payayakamo.github.io/namoridane/archive/) for still images from X, Threads, note, Pixiv, Twitpic, DrawTwit and the former personal site. Animated posts have local preview images and play from X's video server. Filter by source, year or type, or search for `20959870` or `渡せない`. Open an image to see related pages, source links and notes on date estimates or reduced copies. Arrow keys switch images and Esc closes the viewer. Undated entries appear last.
+
+Archive entries stay separate from the diary calendar, reviews and statistics. Files with identical SHA-256 digests or identical large WebP previews share a single card with all their sources. The Pages build uses only the manifest and WebP previews in `public/art-media/` for this section. The two preview sizes have maximum edges of 360 and 1120 pixels.
+
+To refresh the archive locally, run `python scripts/prepare-archive.py "<archive root>"` with Python 3.10+ and then `node scripts/build-archive.mjs`. The default root is the repository's parent directory. The importer reads the curated X and Threads indexes and the note reader. Local source paths stay in the ignored `.cache/` directory.
+
 ## Screenshots
 
 All screenshots are taken from the running site (public build unless noted), not mockups.
@@ -468,7 +476,7 @@ Make sure `data/public.json` is committed before pushing; the public build has n
 - A date is only published after confirmation. Guesses never appear as facts on the public site.
 - The language is chosen per browser (`namori.locale`) or from the browser preference; there is no server-side negotiation.
 - Annotations are limited by browser `localStorage`. The admin shows the current usage, warns when a save fails and offers a JSON backup, but large collections should be exported and cleared when needed.
-- The deploy output includes originals plus WebP derivatives (roughly 260 MB). Reduce the large-image size or drop originals in `scripts/build-index.mjs` for a lighter deploy, at the cost of download features.
+- The public build is about 435 MB in total. The diary includes original images and WebP copies. The artwork archive adds about 180 MB of WebP previews and metadata. Reduce the large-image size or drop originals in `scripts/build-index.mjs` for a lighter deploy, at the cost of download features.
 
 ---
 
