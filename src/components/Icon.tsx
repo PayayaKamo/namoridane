@@ -25,6 +25,12 @@ const PATHS: Record<string, JSX.Element> = {
       <rect x="13.5" y="13.5" width="7" height="7" rx="1.6" />
     </>
   ),
+  essay: (
+    <>
+      <path d="M14 3.5H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9.5Z" />
+      <path d="M14 3.5v6h6M8 9h2M8 13h8M8 17h5" />
+    </>
+  ),
   book: (
     <>
       <path d="M12 6.5c-1.8-1.6-4.2-2-7-2v13c2.8 0 5.2.4 7 2 1.8-1.6 4.2-2 7-2v-13c-2.8 0-5.2.4-7 2Z" />

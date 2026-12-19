@@ -7,6 +7,7 @@ export type RouteName =
   | 'calendar'
   | 'gallery'
   | 'archive'
+  | 'notes'
   | 'search'
   | 'reader'
   | 'stats'
@@ -35,6 +36,7 @@ const KNOWN: RouteName[] = [
   'calendar',
   'gallery',
   'archive',
+  'notes',
   'search',
   'reader',
   'stats',
@@ -83,7 +85,7 @@ export function currentPath(): string {
 /** 把站内路径转换为可直接写入地址栏的 URL */
 export function pathToUrl(path: string): string {
   const normalized = path.startsWith('/') ? path : `/${path}`
-  const pathWithSlash = normalized.replace(/^\/item\/([^/?#]+)(?=$|[?#])/, '/item/$1/')
+  const pathWithSlash = normalized.replace(/^\/(item|notes)\/([^/?#]+)(?=$|[?#])/, '/$1/$2/')
   return `${BASE_PATH.replace(/\/$/, '')}${pathWithSlash}`
 }
 
@@ -116,13 +118,16 @@ export function navigate(path: string, replace = false): void {
   const target = pathToUrl(path)
   if (path.startsWith('/item/')) rememberView()
   if (`${window.location.pathname}${window.location.search}${window.location.hash}` === target) return
-  const from = parsePath(currentPath()).name
-  const to = parsePath(path).name
+  const from = parsePath(currentPath())
+  const to = parsePath(path)
   if (replace) history.replaceState(history.state, '', target)
   else history.pushState(history.state, '', target)
   // Changing sections should not carry a long gallery's scroll offset into the next page.
   // Keep filters, native history restoration and the diary detail overlay in place.
-  if (from !== to && from !== 'item' && to !== 'item') window.scrollTo(0, 0)
+  const openCatalogue = from.name === 'notes' && from.param && to.name === 'notes' && !to.param
+  if (openCatalogue || (from.name !== to.name && from.name !== 'item' && to.name !== 'item')) {
+    window.scrollTo(0, 0)
+  }
   window.dispatchEvent(new PopStateEvent('popstate'))
 }
 

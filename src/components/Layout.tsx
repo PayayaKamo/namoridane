@@ -14,6 +14,7 @@ import { useI18n, type MessageKey } from '../i18n'
 const NAV_PATHS: Partial<Record<Route['name'], string>> = {
   home: '/',
   archive: '/archive/',
+  notes: '/notes/',
   collection: '/collections',
   storyline: '/storylines',
   item: '',
@@ -63,8 +64,9 @@ export function Layout({ route, children }: { route: Route; children: ReactNode 
     notify,
   } = useStore()
   const { t } = useI18n()
-  const archive = route.name === 'archive' || (route.name === 'reader' && route.query.get('scope') === 'archive')
-  const query = archive || route.name === 'reader' ? '' : route.query.get('q') ?? ''
+  const customTools = route.name === 'archive' || route.name === 'notes' ||
+    (route.name === 'reader' && route.query.get('scope') === 'archive')
+  const query = customTools || route.name === 'reader' ? '' : route.query.get('q') ?? ''
   const [term, setTerm] = useState(query)
   const searchButtonRef = useRef<HTMLButtonElement>(null)
   const [mobileOpen, setMobileOpen] = useState(false)
@@ -173,6 +175,13 @@ export function Layout({ route, children }: { route: Route; children: ReactNode 
       shortLabel: t('shell.mobile.archive'),
       icon: 'layers',
       count: __ARCHIVE_COUNT__,
+    },
+    {
+      path: '/notes/',
+      label: t('shell.nav.notes'),
+      shortLabel: t('shell.mobile.notes'),
+      icon: 'essay',
+      count: __NOTE_COUNT__,
     },
     { path: '/reader', label: t('shell.nav.reader'), shortLabel: t('shell.mobile.reader'), icon: 'book' },
   ]
@@ -343,7 +352,7 @@ export function Layout({ route, children }: { route: Route; children: ReactNode 
             <Icon name="right" size={12} />
             <b>{title}</b>
           </div>
-          {!archive && (
+          {!customTools && (
             <>
               <div className="top-search">
                 <Icon name="search" size={15} />
@@ -397,7 +406,7 @@ export function Layout({ route, children }: { route: Route; children: ReactNode 
           </button>
         </header>
         <div className="content" role="main">
-          {route.name !== 'home' && route.name !== 'about' && (
+          {route.name !== 'home' && route.name !== 'about' && route.name !== 'notes' && (
             <h1 className="sr-only">
               {t('shell.siteTitle')} · {title}
             </h1>
@@ -420,7 +429,7 @@ export function Layout({ route, children }: { route: Route; children: ReactNode 
       ) : null}
 
       <nav className="mobile-bottom-nav" aria-label={t('shell.nav.mobileLabel')}>
-        {[...browse, calendar].map((entry) => (
+        {browse.map((entry) => (
           <a
             key={entry.path}
             href={`#${entry.path}`}

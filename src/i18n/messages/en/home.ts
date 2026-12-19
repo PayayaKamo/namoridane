@@ -3,10 +3,15 @@ import type { HomeMessages } from '../zh/home'
 export const home: HomeMessages = {
   hero: {
     eyebrow: 'なもり  ·  Namori Diary',
-    title: 'Namori’s diary and artwork',
-    lead: 'Browse {count} illustrated diary pages Namori shared on Instagram and {archiveCount} illustrations, comics and photos from X, Pixiv, note, Threads and more.',
+    title: 'Namori’s diary, artwork and essays',
+    lead: 'Browse {count} illustrated diary pages from Instagram and {archiveCount} illustrations, comics and photos from X, Pixiv and more. Read Namori’s {noteCount} essays from note in Japanese with Chinese translations.',
     startReading: 'Start browsing',
     openCalendar: 'View calendar',
+  },
+  essays: {
+    title: 'Selected essays',
+    all: 'All {count} essays',
+    hint: 'Japanese and Chinese',
   },
   daily: {
     label: 'Daily pick',

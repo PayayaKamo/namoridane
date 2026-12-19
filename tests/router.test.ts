@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { renderRoute, ROUTES } from '../scripts/build-static-pages.mjs'
+import { renderEssay, renderRoute, ROUTES } from '../scripts/build-static-pages.mjs'
 import { getLocale, setLocale, translate } from '../src/i18n/core'
-import { parsePath, pathToUrl, type RouteName } from '../src/lib/router'
+import { navigate, parsePath, pathToUrl, type RouteName } from '../src/lib/router'
 import { OG_COVER, routeMeta, SITE_URL } from '../src/lib/seo'
 
 const initialLocale = getLocale()
@@ -14,10 +14,23 @@ afterEach(() => {
 })
 
 describe('详情链接', () => {
-  it('仅为单张作品目录补齐尾斜线，保留查询串', () => {
+  it('为作品与随笔详情目录补齐尾斜线，保留查询串', () => {
     expect(pathToUrl('/item/DC05eUaz17G')).toBe(pathToUrl('/item/DC05eUaz17G/'))
     expect(pathToUrl('/item/abc?from=gallery')).toMatch(/item\/abc\/\?from=gallery$/)
     expect(pathToUrl('/archive/?q=abc')).toMatch(/archive\/\?q=abc$/)
+  })
+
+  it('从随笔正文点导航返回目录时回到顶部，在目录中筛选时保持当前位置', () => {
+    const scrollTo = vi.fn()
+    const location = { pathname: pathToUrl('/notes/nfbedebedff43/'), search: '', hash: '' }
+    vi.stubGlobal('window', { location, scrollTo, dispatchEvent: vi.fn() })
+    vi.stubGlobal('history', { pushState: vi.fn(), replaceState: vi.fn() })
+    vi.stubGlobal('PopStateEvent', Event)
+    navigate('/notes/')
+    expect(scrollTo).toHaveBeenCalledWith(0, 0)
+    location.pathname = pathToUrl('/notes/')
+    navigate('/notes/?year=2024', true)
+    expect(scrollTo).toHaveBeenCalledTimes(1)
   })
 
   it('错误编码的作品编号不会导致应用无法启动', () => {
@@ -96,7 +109,7 @@ function checkShareCard(html: string, route: RouteName) {
 }
 
 describe('静态页面与分享卡片', () => {
-  it('首页说明两类内容，并且不固化作品数量', () => {
+  it('首页说明三类内容，并且不固化作品数量', () => {
     setLocale('zh')
     checkShareCard(template, 'home')
     for (const locale of ['zh', 'ja', 'en'] as const) {
@@ -110,11 +123,33 @@ describe('静态页面与分享卡片', () => {
     }
   })
 
+  it('随笔直链保留出处、双语正文和站内封面', () => {
+    const key = 'nfbedebedff43'
+    expect(pathToUrl('/notes/' + key + '?year=2024')).toMatch(/notes\/nfbedebedff43\/\?year=2024$/)
+    const article = {
+      key,
+      date: '2024-12-14',
+      url: 'https://note.com/namoridane/n/' + key,
+      title: { zh: '绘日记', ja: '絵日記' },
+      cover: { id: 'cover', w: 800, h: 450 },
+      blocks: [{ type: 'p', zh: '<文字> $&', ja: '絵を描く' }],
+    }
+    const html = renderEssay(template, article)
+    expect(html).toContain('<title>绘日记 · 水母随笔 · Namori Diary</title>')
+    expect(html).toContain(`<link rel="canonical" href="${SITE_URL}notes/${key}/"`)
+    expect(html).toContain('property="og:image:type" content="image/webp"')
+    expect(html).toContain(SITE_URL + 'art-media/p/cover.webp')
+    expect(html).toContain('&lt;文字&gt; $&amp;')
+    expect(html).toContain('<p lang="ja">絵を描く</p>')
+    expect(html).toContain('"isBasedOn":"' + article.url + '"')
+  })
+
   it('各栏目的静态标题、摘要和规范地址与站内跳转一致', () => {
     setLocale('zh')
     const expected = {
       gallery: '水母绘图库',
       archive: '其他作品档案',
+      notes: '水母随笔',
       search: '绘日记搜索',
       stats: '绘日记统计',
       characters: '绘日记角色图鉴',

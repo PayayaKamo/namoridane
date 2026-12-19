@@ -5,6 +5,7 @@ export const shell = {
   footerCopy: '水母绘日记 · Namori Diary',
   localeSwitch: '语言',
   nav: {
+    notes: '水母随笔',
     diary: '绘日记专属',
     browse: '浏览',
     organize: '整理',
@@ -30,6 +31,7 @@ export const shell = {
     mobileLabel: '常用功能',
   },
   mobile: {
+    notes: '随笔',
     home: '首页',
     gallery: '水母绘',
     archive: '其他作品',
@@ -37,6 +39,11 @@ export const shell = {
     reader: '翻阅',
   },
   page: {
+    notes: {
+      eyebrow: 'Essays',
+      title: '水母随笔',
+      description: '阅读なもり在 note 发表的随笔，对照日文原文与中文译文，查看随文插图和译注。',
+    },
     home: { eyebrow: 'Overview', title: '概览' },
     calendar: { eyebrow: 'Calendar', title: '绘日记日历' },
     gallery: { eyebrow: 'Gallery', title: '水母绘图库' },

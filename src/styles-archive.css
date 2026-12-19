@@ -429,6 +429,16 @@
   text-decoration: underline;
   text-underline-offset: 4px;
 }
+.art-links .art-essay-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border-radius: 8px;
+  padding: 6px 9px;
+  background: var(--accent-soft);
+  text-decoration: none;
+  font-weight: 600;
+}
 .art-attributes {
   flex-wrap: wrap;
   font-size: 12px;

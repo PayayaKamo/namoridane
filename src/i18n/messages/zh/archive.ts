@@ -5,6 +5,7 @@ export const archive = {
   grid: '固定分页',
   masonry: '瀑布流',
   read: '翻阅',
+  readEssay: '阅读这篇随笔',
   readHere: '从这里翻阅',
   refine: '筛选',
   loadMore: '加载更多',

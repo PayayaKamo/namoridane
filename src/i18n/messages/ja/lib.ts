@@ -16,7 +16,7 @@ export const lib: LibMessages = {
     itemFallback: '大きな画像とInstagramの元の投稿をご覧いただけます。',
     itemAlt: 'なもり先生の絵日記{date}のイラスト',
     description: {
-      home: 'なもり先生がInstagramで公開した絵日記と、X、Pixiv、note、Threadsなどのイラストや漫画、写真を収録しています。日付やキャラクター、タグで絵日記を探したり、絵日記やその他の作品を順にめくったりできます。',
+      home: 'なもり先生が Instagram で公開した絵日記と、X、Pixiv、note、Threads などのイラスト・漫画・写真を収録。日付やキャラクターで絵日記を探したり、エッセイを日本語と中国語で読んだりできます。',
       gallery:
         'なもり先生の絵日記を年月別に閲覧できます。キャラクターやタグで絞り込み、大きな画像やInstagramの元の投稿を開けます。',
       calendar: 'カレンダーで日付を選んで、その日の絵日記や過去の同じ日の絵日記を振り返れます。',

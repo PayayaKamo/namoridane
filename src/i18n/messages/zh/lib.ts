@@ -14,7 +14,7 @@ export const lib = {
     itemFallback: '查看大图和 Instagram 原帖。',
     itemAlt: 'Namori「水母绘日记」{date}插画',
     description: {
-      home: '这里收录了なもり（Namori）在 Instagram 发布的「水母绘日记」，也整理了她在 X、Pixiv、note 和 Threads 等平台分享的插画、漫画与照片。可以按日期、角色或标签查找绘日记，也可以按顺序翻阅绘日记和其他作品。',
+      home: '这里收录了なもり（Namori）在 Instagram 发布的绘日记，以及来自 X、Pixiv、note 和 Threads 等平台的插画、漫画和照片。可按日期或角色找图，也可对照日文与中文阅读随笔。',
       gallery:
         '按年月浏览 Namori 的「水母绘日记」，用角色和标签筛选插画，查看大图与 Instagram 原帖。',
       calendar: '在日历上选择日期，看看 Namori 当天画了什么，也可以回顾往年同一天的绘日记。',

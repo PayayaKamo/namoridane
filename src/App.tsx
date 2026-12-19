@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { navigate, parsePath, useRoute } from './lib/router'
+import { notePath } from './lib/notes'
 import { useStore } from './state/store'
 import { useI18n } from './i18n'
 import { Layout } from './components/Layout'
@@ -19,6 +20,7 @@ import { StatsView } from './views/StatsView'
 import { AboutView } from './views/AboutView'
 import { DetailView } from './views/DetailView'
 
+const NotesView = lazy(() => import('./views/NotesView').then((m) => ({ default: m.NotesView })))
 const ArchiveView = lazy(() => import('./views/ArchiveView').then((m) => ({ default: m.ArchiveView })))
 
 // 管理端视图只在 admin 构建中打包；public 构建会把下面的分支整体折叠掉。
@@ -65,6 +67,12 @@ function CurrentView({ route }: { route: ReturnType<typeof useRoute> }) {
       return <CalendarView route={route} />
     case 'gallery':
       return <GalleryView route={route} />
+    case 'notes':
+      return (
+        <Suspense fallback={<div className="page-sub" role="status"><span className="spinner" /></div>}>
+          <NotesView route={route} />
+        </Suspense>
+      )
     case 'archive':
       return (
         <Suspense fallback={<ViewFallback />}>
@@ -127,6 +135,12 @@ export default function App() {
 
       if (e.key === '/') {
         e.preventDefault()
+        if (page.name === 'notes') {
+          const input = document.querySelector<HTMLInputElement>('[data-notes-search]')
+          if (input) input.focus()
+          else navigate(notePath('', page.query, { search: '1' }))
+          return
+        }
         if (page.name === 'archive') {
           document.querySelector<HTMLInputElement>('[data-archive-search]')?.focus()
           return
@@ -137,6 +151,10 @@ export default function App() {
       } else if (e.key === '?') {
         setShortcutsOpen(true)
       } else if (e.key.toLowerCase() === 'r' && !e.repeat) {
+        if (page.name === 'notes') {
+          document.querySelector<HTMLButtonElement>('[data-notes-random]')?.click()
+          return
+        }
         if (page.name === 'archive') {
           document.querySelector<HTMLButtonElement>('[data-archive-random]')?.click()
           return
@@ -149,7 +167,7 @@ export default function App() {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [items, page.name])
+  }, [items, page.name, page.query])
 
   if (loading) {
     return (
@@ -183,7 +201,13 @@ export default function App() {
           <DetailView itemId={route.param} />
         </ErrorBoundary>
       )}
-      {shortcutsOpen && <ShortcutPanel onClose={() => setShortcutsOpen(false)} />}
+      {shortcutsOpen && (
+        <ShortcutPanel
+          notes={page.name === 'notes'}
+          reading={!!page.param}
+          onClose={() => setShortcutsOpen(false)}
+        />
+      )}
       <Toasts toasts={toasts} onDismiss={dismissToast} />
       <StorageBanner />
       <UnhandledRejectionBanner />
@@ -191,17 +215,35 @@ export default function App() {
   )
 }
 
-function ShortcutPanel({ onClose }: { onClose: () => void }) {
+function ShortcutPanel({
+  notes,
+  reading,
+  onClose,
+}: {
+  notes: boolean
+  reading: boolean
+  onClose: () => void
+}) {
   const { t } = useI18n()
-  const rows: [string, string][] = [
-    ['← / →', t('shell.shortcuts.prevNext')],
-    ['Esc', t('shell.shortcuts.close')],
-    ['/', t('shell.shortcuts.focusSearch')],
-    ['R', t('shell.shortcuts.random')],
-    ...(__APP_MODE__ === 'public' ? [] : [['F', t('shell.shortcuts.favorite')] as [string, string]]),
-    ['1 / 2', t('shell.shortcuts.tabs')],
-    ['?', t('shell.shortcuts.panel')],
-  ]
+  const rows: [string, string][] = []
+  if (notes) {
+    if (reading) {
+      rows.push(['← / →', t('notes.previous') + ' / ' + t('notes.next')], ['Esc', t('notes.back')])
+    } else {
+      rows.push(['R', t('notes.random')])
+    }
+    rows.push(['/', t('notes.search')], ['?', t('shell.shortcuts.panel')])
+  } else {
+    rows.push(
+      ['← / →', t('shell.shortcuts.prevNext')],
+      ['Esc', t('shell.shortcuts.close')],
+      ['/', t('shell.shortcuts.focusSearch')],
+      ['R', t('shell.shortcuts.random')],
+      ...(__APP_MODE__ === 'public' ? [] : [['F', t('shell.shortcuts.favorite')] as [string, string]]),
+      ['1 / 2', t('shell.shortcuts.tabs')],
+      ['?', t('shell.shortcuts.panel')],
+    )
+  }
   return (
     <Modal title={t('shell.shortcuts.title')} onClose={onClose}>
       <div className="shortcut-list">

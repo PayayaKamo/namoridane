@@ -7,6 +7,7 @@ export const shell: ShellMessages = {
   footerCopy: 'Namori Diary',
   localeSwitch: '言語',
   nav: {
+    notes: 'エッセイ',
     diary: '絵日記を楽しむ',
     browse: '見る',
     organize: '整理',
@@ -32,6 +33,7 @@ export const shell: ShellMessages = {
     mobileLabel: 'よく使う機能',
   },
   mobile: {
+    notes: 'エッセイ',
     home: 'ホーム',
     gallery: '絵日記',
     archive: '他の作品',
@@ -39,6 +41,11 @@ export const shell: ShellMessages = {
     reader: 'めくる',
   },
   page: {
+    notes: {
+      eyebrow: 'Essays',
+      title: 'エッセイ',
+      description: 'なもり先生が note に投稿したエッセイを、挿絵とともに日本語の原文と中国語の翻訳で読めます。',
+    },
     home: { eyebrow: 'Overview', title: '概要' },
     calendar: { eyebrow: 'Calendar', title: '絵日記カレンダー' },
     gallery: { eyebrow: 'Gallery', title: '絵日記ギャラリー' },

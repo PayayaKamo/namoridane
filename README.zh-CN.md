@@ -2,22 +2,31 @@
 
 [English](README.md) · [中文](README.zh-CN.md) · [日本語](README.ja.md)
 
-> 界面提供中文、日文、英文三种语言，文中引用的是中文界面文案。中文界面站名为「水母绘日记」，日文与英文界面统一使用 **Namori Diary**。
+[打开网站](https://payayakamo.github.io/namoridane/) · [顺序翻阅](https://payayakamo.github.io/namoridane/reader/) · [绘日记日历](https://payayakamo.github.io/namoridane/calendar/) · [绘日记统计](https://payayakamo.github.io/namoridane/stats/)
 
-这是一个纯静态网站，可以翻阅なもり（Namori）在 [Instagram](https://www.instagram.com/namoridane) 发布的「水母绘日记」，也可以浏览她在 X、Pixiv、note、Threads 等平台分享的插画、漫画与照片。
+这是一个个人整理的なもり（Namori）作品站。可以按日期找一张《摇曳百合》绘日记，顺着出处看她在不同平台发表的画，或读读她自己写下的创作过程。
 
-- **水母绘图库** 收录 1,037 张已确认的绘日记。本地 Instagram 归档共有 1,123 张图片（2021 年 3 月至 2025 年 9 月），其中 86 张经审核为非绘日记，仅在本地保留。
-- **其他作品档案** 另有 2,160 张去重后的图片，单独统计。可按来源筛选，也可顺序翻阅。
-- **一套代码两种构建**：完整的本地 **管理端** 和只读的 **公开端**
-- **三语界面**（中 / 日 / 英）：跟随浏览器语言，可随时手动切换并按浏览器记住
-- **每张绘日记都有独立地址**，可从 GitHub Pages 直接打开或刷新。
-- **本地优先**：标注数据保存在 `localStorage`，可导出 / 导入 JSON；没有后端、数据库和账号
-- **纯前端搜索**：多字段、多关键词、错字容错，命中片段高亮，支持键盘操作与最近搜索
-- **流式批量下载**：选中的原图自动分卷打包为 ZIP，带进度与取消
-- **默认跟随浏览器配色**，可在侧栏固定亮色或暗色，随时切回自动
-- 用 Enter 或空格打开「水母绘图库」的卡片。焦点先落在「关闭」，Tab 与 Shift+Tab 在当前弹窗内循环。Esc 逐层关闭，返回原卡片。
-- **桌面优先**，首页、绘日记日历、水母绘图库、其他作品档案、翻阅和详情页都做了手机布局
-- 内置 17 个《摇曳百合》角色头像占位
+| 栏目 | 收录 | 可以这样逛 |
+| --- | ---: | --- |
+| [水母绘图库](https://payayakamo.github.io/namoridane/gallery/) | 1,037 张 | 按日期、角色和标签找画，查看 Instagram 原帖 |
+| [其他作品档案](https://payayakamo.github.io/namoridane/archive/) | 2,160 张 | 从七个来源筛选插画、漫画和照片，切换分页或瀑布流 |
+| [水母随笔](https://payayakamo.github.io/namoridane/notes/) | 120 篇 | 搜索中日文正文，逐段对照原文与译文，放大随文插图 |
+
+绘日记覆盖 1,035 个不同日期。仓库中的 Instagram 归档共有 1,123 张，另有 86 张经核对不属于绘日记，已从公开站点的绘图库与统计中排除。
+
+网站以 React、TypeScript 和 Vite 构建，部署在 GitHub Pages。界面支持中、日、英三种语言，默认跟随浏览器配色，也可固定为亮色或暗色。用 Enter 或空格打开绘日记详情后，焦点落在「关闭」上。Tab 和 Shift+Tab 在弹窗内循环，Esc 逐层退出。
+
+公开站点只读，无需登录。标注、导入导出与批量打包原图在本地管理端使用。
+
+## 水母随笔
+
+推荐从[《绘日记》](https://payayakamo.github.io/namoridane/notes/nfbedebedff43/)读起。なもり在这篇随笔里聊了她如何选择当天的角色，又怎样把生活里的一件小事画进故事里。
+
+[随笔目录](https://payayakamo.github.io/namoridane/notes/)收录了 2024 年 4 月 6 日至 2025 年 12 月 31 日间的文章。按主题或年月筛选，也能按 `/` 搜索标题、正文与图注。进入文章后，切换中文、日文或中日对照，用左右方向键翻篇，按 Esc 回到目录。浏览器会记住字号、阅读语言和上次阅读位置。
+
+日文原文和插图来自[なもり的 note](https://note.com/namoridane)，每篇附原文链接。中文译文与译注由整理者提供，属于非官方翻译。120 张封面和 178 张文内插图已计入其他作品档案的 2,160 张图片。从档案中打开 note 配图也可以跳回相应文章。
+
+日常构建直接读取 `public/notes-data/index.json`。更新本地随笔时，先更新作品档案，再用 Python 3.10+ 执行 `python scripts/prepare-notes.py "../note_なもり"`。脚本读取归档的 `.work/catalog.json`、`.work/images.json` 和 `译稿/*.json`，对照 `public/art-media/index.json` 检查顺序、出处与图片。随笔只需提交生成的索引。
 
 ## 相关链接
 
@@ -49,6 +58,14 @@
 | --- | --- |
 | ![首页](docs/screenshots/home.jpg) | ![绘日记日历](docs/screenshots/calendar.webp) |
 
+| 水母随笔目录 | 中日对照阅读 |
+| --- | --- |
+| ![水母随笔目录](docs/screenshots/notes.jpg) | ![中日对照阅读](docs/screenshots/essay.jpg) |
+
+| 绘日记统计 |
+| --- |
+| ![绘日记统计](docs/screenshots/stats.jpg) |
+
 | 其他作品档案 · 瀑布流 |
 | --- |
 | ![其他作品档案 · 瀑布流](docs/screenshots/archive.jpg) |
@@ -72,6 +89,10 @@
 | 手机 · 其他作品档案 | 手机 · 翻阅 |
 | --- | --- |
 | ![手机 · 其他作品档案](docs/screenshots/mobile-archive.jpg) | ![手机 · 翻阅](docs/screenshots/mobile-reader.jpg) |
+
+| 手机随笔目录 | 手机对照阅读 |
+| --- | --- |
+| ![手机随笔目录](docs/screenshots/mobile-notes.jpg) | ![手机对照阅读](docs/screenshots/mobile-essay.jpg) |
 
 > 管理端截图只保留写回面板，不含备注、日期校对草稿或本地路径。
 
@@ -97,9 +118,9 @@ npm run build:public # 只读公开端 -> dist/
 npm run preview      # 预览上一次构建
 ```
 
-需要 Node.js 18+。
+项目的持续集成与部署工作流均使用 Node.js 20。
 
-`images/original/` 已提交完整图片归档，开箱即可生成完整站点；即使目录为空，两档构建也能通过，并显示带导入命令的「还没有图片」空状态。
+仓库已包含 `images/original/` 中的 Instagram 原图、`public/art-media/` 中的其他作品索引与预览图，以及 `public/notes-data/index.json` 中的双语随笔。启动站点无需重新导入。
 
 ### npm 脚本
 
@@ -113,9 +134,9 @@ npm run preview      # 预览上一次构建
 | `npm run dev` | 先跑 `data`，再启动 Vite 开发服务器（管理端） |
 | `npm run lint` | 用 ESLint 检查 `src/`、`scripts/` 与 `tests/` |
 | `npm run typecheck` | TypeScript 项目检查（`tsc -b`，不产出文件） |
-| `npm test` / `npm run test:watch` | Vitest：筛选、用户数据、索引日期与公开数据裁剪 |
+| `npm test` / `npm run test:watch` | 用 Vitest 运行全部测试，或在文件变化时自动重跑 |
 | `npm run build:admin` | 管理端构建：`data` + 类型检查 + `vite build --mode admin` |
-| `npm run build:public` | 公开端构建：`data --mode=public` + 类型检查 + `vite build --mode public` + 预渲染页面、sitemap 与 `404.html` |
+| `npm run build:public` | 生成公开索引，检查类型，构建站点并生成静态页、站点地图和 `404.html`。最后恢复本地管理端索引。 |
 | `npm run purge` | 永久删除 `images/_trash/` 里等待清理的原图 |
 | `npm run preview` | 预览 `dist/` |
 | `npm run deploy` | `build:public` 后把 `dist/` 推到 `gh-pages` 分支 |
@@ -132,17 +153,18 @@ npm run preview      # 预览上一次构建
 | 审核、手动日期、角色标注 | 有 | 无 |
 | 标签 / 角色 / 翻译编辑 | 有 | 只读展示 |
 | 故事线搭建（含 shortcode 建线） | 有 | 只读阅读 |
-| 合集、导入导出、排除区、批量操作 | 有 | 无 |
+| 合集、标注导入导出、排除区、批量编辑和原图 ZIP 下载 | 有 | 无 |
 | 本地 JSON 写回 | 仅 dev server | 不参与编译 |
-| Instagram 图片 | 本地全部 1,123 张 | 已确认绘日记 1,037 张 |
-| 其他作品档案 | 2,160 张 | 2,160 张，单独统计 |
+| Instagram 图片 | 仓库内全部 1,123 张 | 已确认绘日记 1,037 张 |
+| 其他作品档案 | 7 个来源，共 2,160 张 | 同样收录 2,160 张，与绘日记分开统计 |
+| 水母随笔 | 120 篇日文随笔与中文译文 | 同样提供双语正文、配图和译注 |
 | 界面语言 | 中文 / 日文 / 英文 | 中文 / 日文 / 英文 |
-| 深链 | dev server 回退 | 各栏目和每张绘日记都有预渲染 HTML，另有 `404.html` |
-| 未确认日期 | 作为推测供审核 | 只展示已确认日期 |
+| 深链 | dev server 回退 | 各栏目、每张绘日记和每篇随笔均有独立 HTML，另有 `404.html` |
+| 绘日记日期 | 显示推测日期供审核 | 只展示已确认的日记日期 |
 
-管理端专属视图通过编译期守卫懒加载，公开包中不存在管理路由、表单、删除接口或本地写回代码；隐藏发生在组件层面，而不是 CSS。
+构建模式决定可用的页面。将数据写回仓库、把原图移入回收站等操作仅在本地开发服务器上可用。
 
-公开端的空状态一律使用访客文案（「正在整理中，敬请期待」），不出现面向管理员的指引。
+访客可以在绘日记详情页下载单张原图。其他作品档案提供压缩预览图和出处链接，并在有记录时标注日期依据。
 
 ---
 
@@ -156,17 +178,21 @@ npm run preview      # 预览上一次构建
 
 ## 网址、静态页面与 SEO
 
-网站使用 History API 导航。每张绘日记的独立地址为 `/item/<id>/`。主要栏目为 `/`、`/calendar`、`/gallery`、`/archive/`、`/reader`、`/search`、`/characters`、`/stats`、`/storylines` 与 `/about`。管理端另有 `/tags`、`/collections`、`/diary-review`、`/review` 和 `/data`。
+站点使用 History API 导航。下列路径均相对于站点根目录，GitHub Pages 上的根目录是 `/namoridane/`。
+
+- **浏览** 包含首页 `/`、`/gallery/`、`/archive/`、`/notes/` 和 `/reader/`。
+- **绘日记专属** 包含 `/calendar/`、`/search/`、`/characters/`、`/storylines/` 和 `/stats/`。
+- **工具** 中可打开 `/about/`。管理端另有 `/tags`、`/character-tagging`、`/collections`、`/diary-review`、`/review` 和 `/data`。
 
 旧的 `#/item/<id>`、`#/gallery` 等链接在打开时会用 `history.replaceState` 原地改写成新地址（不新增历史记录），页面内的 `href="#/…"` 也会被接管，因此旧分享链接继续可用。
 
-`npm run build:public` 会为各栏目和 1,037 张公开绘日记生成独立目录，并把对应栏目的 `title`、`description`、canonical、Open Graph 与 JSON-LD 写进 HTML。构建还会输出 `sitemap.xml`（首页、主要栏目、全部公开绘日记，含图片条目），并把同一份模板复制为 `404.html`，作为 GitHub Pages 上未知路径在客户端路由接管前的回退。
+除首页外，`npm run build:public` 还为 10 个栏目、1,037 张绘日记（`/item/<id>/`）和 120 篇随笔（`/notes/<key>/`）生成独立 HTML 和分享元数据。`sitemap.xml` 收录这些网址，`404.html` 供浏览器路由接管。其他作品通过 `/archive/?view=<id>` 在档案页打开详情。
 
 ---
 
 ## 发布数据到公开站
 
-公开构建从 `data/public.json` 读取绘日记的公开标注，从 `public/art-media/` 读取其他作品档案的索引与展示图。浏览器里的本地数据不会自动发布。
+以下流程将绘日记的公开标注写入 `data/public.json`。其他作品和随笔分别使用 `public/art-media/` 与 `public/notes-data/` 下的独立索引。浏览器偏好与随笔阅读进度只保存在本地。
 
 ### 方式 A：管理端导出 + 写回
 
@@ -195,19 +221,20 @@ npm run import:data -- "C:\Users\me\Downloads\namori-diary-review.json" --target
 ```
 namoridane/
 ├─ images/
-│  ├─ original/             # 图片归档（由 npm run import 替换）
+│  ├─ original/             # Instagram 原图（npm run import 增量导入）
 │  └─ _trash/               # 已删除、等待清理的原图（gitignored）
 ├─ data/
 │  ├─ public.json           # build:public 使用的发布种子（已提交）
 │  ├─ userdata.json         # 完整本地审核数据（gitignored）
 │  ├─ userdata.example.json # 管理端种子用的空 schema 示例
 │  └─ ocr.json              # 可选 OCR 输出（已提交，仅管理端）
-├─ docs/screenshots/        # README 使用的真实截图（WebP）
+├─ docs/screenshots/        # README 使用的站点截图（JPEG 和 WebP）
 ├─ public/
 │  ├─ namori_icon.webp      # 站点图标（另有 PNG 32/48/180/192 与 ICO 回退）
 │  ├─ characters/           # 预置角色的 512×512 头像占位
 │  ├─ wechat-qr.webp        # 微信公众号二维码（关于页和页脚）
 │  ├─ art-media/            # 其他作品档案的索引和 WebP 展示图
+│  ├─ notes-data/index.json # 双语随笔、配图 ID 与译注
 │  ├─ og-cover.jpg          # Open Graph 封面图
 │  ├─ robots.txt            # 爬虫规则
 │  ├─ sitemap.xml           # 基础 sitemap，build:public 时重写
@@ -217,7 +244,8 @@ namoridane/
 │  └─ data/index.json       # 条目索引（生成，gitignored）
 ├─ scripts/
 │  ├─ build-index.mjs       # 原图 → 派生图 → 索引 → 种子
-│  ├─ build-static-pages.mjs # 栏目/作品 HTML、元信息、sitemap 与 404.html
+│  ├─ build-static-pages.mjs # 栏目、绘日记和随笔 HTML、元数据、站点地图、404.html
+│  ├─ prepare-notes.py      # 校验离线原文、译稿与配图，生成随笔索引
 │  ├─ import-images.mjs     # 新图片批次的增量导入
 │  ├─ import-data.mjs       # 导出 JSON → data/*.json（校验 + 备份）
 │  ├─ ocr-dates.mjs         # 可选日期 OCR（仅 Windows）
@@ -226,13 +254,15 @@ namoridane/
 │  ├─ components/           # Layout / LocaleSwitch / SearchBar / ItemCard / 各种选择器
 │  ├─ i18n/                 # 语言检测与中 / 日 / 英文词条
 │  ├─ lib/                  # router、dates、filtering、storage、publish、trash、canvas、
-│  │                        # search、流式 ZIP、SEO
+│  │                        # 搜索、流式 ZIP、SEO、notes.ts、diaryStats.ts
 │  ├─ state/store.tsx       # 全局状态 + localStorage 持久化
 │  ├─ views/                # home、calendar、gallery、detail、review、date-find、characters、
-│  │                        # storylines、translations、stats、data、search、about
+│  │                        # archive、notes、reader、storylines、stats、data、search、about
 │  ├─ styles.css
+│  ├─ styles-notes.css
+│  ├─ styles-stats.css
 │  └─ styles-views.css
-├─ tests/                   # Vitest：筛选、用户数据、索引日期、公开数据
+├─ tests/                   # 绘日记、其他作品、随笔、导航与界面测试（Vitest）
 ├─ vite.config.ts           # 本地写回用的 dev 专用中间件
 └─ .github/workflows/       # ci.yml（质量闸门）与 deploy.yml（Pages）
 ```
@@ -245,47 +275,50 @@ namoridane/
 | --- | --- |
 | 品牌与主题 | 「水母绘日记 / Namori Diary」使用 `namori_icon.webp` 和 PNG/ICO 备用图标。主题在首屏绘制前确定。自动模式实时跟随浏览器，手动偏好保存在当前浏览器中 |
 | 界面语言 | 完整的中 / 日 / 英文词条；语言取自保存的选择或浏览器偏好，可在侧栏切换、也可用顶栏的紧凑循环切换，按浏览器记住；`<html lang>`、页面标题与 `Intl` 格式随之变化 |
-| 网址与分享 | History 路由，每张绘日记独立地址 `/item/<id>/`；旧 `#/…` 链接原地改写；预渲染页面带 canonical、Open Graph 与 JSON-LD，另有 `sitemap.xml` 与 `404.html` 回退 |
-| 首页 | 分别列出绘日记与其他作品的张数；**每日一图取同月同日、年份不限**（同一天内确定性选中），卡片标出「某年某月某日」，没有同月同日时回退最近一张已确认绘日记；年度与标签概览 |
+| 网址与分享 | 绘日记和随笔均可复制独立链接。静态 HTML 包含 canonical、Open Graph 与 JSON-LD。未启用 JavaScript 时，随笔页仍可阅读日中双语正文和查看插图。 |
+| 首页 | 分别列出绘日记、其他作品和随笔的数量，展示随笔选读与绘日记年度、标签概览。每日一图优先选取往年同月同日的绘日记，若没有则显示最近一张已确认的绘日记。 |
 | 绘日记日历 | 带缩略图的月网格；标题两侧上/下年按钮与 `←` / `→` 切换年份（月份由下方选择器负责，输入框聚焦时不拦截）；月份标题与统计行吸顶；从最早数据年到当前年的连续年份选项卡；首次进入自动定位到有内容的月份（优先同月份的最近年份，其次最近月份），用户手动选择后不再自动跳转 |
-| 水母绘图库 | 按月份分组的懒加载瀑布流；按有效日期排序；收藏 / 待校对 / 翻译状态筛选；多选批量操作（标签、人物、合集、故事线），以及流式原图 ZIP 下载：显示进度、可取消，按最多 100 张或 100 MB 自动分卷 |
-| 详情 | 大图与上一张 / 下一张；发布日期与日记日期分开；原文案与原帖 permalink；小红书 / 公众号链接有值才显示；尺寸、体积、文件名、shortcode；下载；标签、备注、收藏；人物芯片选择器 |
-| 出场人物标注 | 复用 `character` 标签维度：可搜索芯片，点选即标记、再点取消，已选排前并高亮，支持 `↑`/`↓` + `Enter`，可就地新建角色；图库多选可批量添加 / 移除同一组角色；角色页出场统计实时更新 |
-| 绘日记角色图鉴 | 17 个预置头像 + 自建角色；名称、颜色、从图片裁头像或上传；累计出场与最近出场；按角色浏览图库 |
+| 水母绘图库 | 瀑布流按月分组，可按日记日期或发布日期排序，按标签、翻译状态筛选。管理端还可筛选收藏或待校对图片，批量整理标签、人物、合集和故事线，分卷下载原图 ZIP。每卷最多 100 张或 100 MB，支持取消。 |
+| 绘日记详情 | 查看大图、日记日期与发布日期、原文案、原帖链接、标签及已发布的翻译。可逐张切换和下载原图。管理端还可填写备注、收藏和标注出场人物。 |
+| 出场人物标注（管理端） | 复用 `character` 标签维度：可搜索芯片，点选即标记、再点取消，已选排前并高亮，支持 `↑`/`↓` + `Enter`，可就地新建角色；图库多选可批量添加 / 移除同一组角色；角色页出场统计实时更新 |
+| 绘日记角色图鉴 | 按角色查看出场次数和最近出场的绘日记。管理端支持编辑名称和颜色，使用 17 个预置头像，或裁剪、上传自定义头像。 |
 | 其他作品档案 | 按来源、年份、类型和关键词筛选。可选固定分页或连续瀑布流，保留各图出处和日期依据。 |
+| 水母随笔 | 按主题、年份和月份筛选，搜索日中标题、正文、图注和手写文字译文。可单独阅读日文或中文，也可逐段对照、展开译注、放大配图和调整字号。支持从上次位置续读，或在筛选结果中逐篇翻阅。 |
 | 翻阅 | 在「绘日记」与「其他作品」间切换，可全屏顺序浏览。用左右方向键或滑动翻页。 |
-| 按日期查 | 在搜索框输入 `20261117`、`2026-11-17`、`11-17` 或 `11/17`，或点绘日记日历某天。结果为纵向单列卡片：日期与星期、发布日期、可复制的 shortcode、原帖 permalink、可折叠原文案、小红书 / 公众号链接；同一日期跨年份时按年纵向排列；支持多选与分享链接 |
-| 绘日记故事线 | 卡片含封面、标题、简介、张数、日期范围与最近编辑；**按 shortcode 建线**（换行、空格、逗号或完整 Instagram 链接，重复会提示，创建前预览顺序与未匹配项，创建后可调序）；章节备注、封面、标签、连续或滑动阅读、JSON/HTML 导出 |
-| 绘日记审核 | 待审 / 绘日记 / 非绘日记 / 全部 队列；大图审核；OCR 候选与裁切预览；推断日期 = 发布日 − 1 天；一键确认；`N` 标非绘日记；`←`/`→` 翻页；进度与剩余数；导出审核 JSON；`/diary-review` 是真实地址 |
-| OCR | `npm run ocr` 识别画面上的手写日期并写入 `data/ocr.json`，审核页展示最多三个候选与置信度；仅 Windows、可选，只对清晰的日期文字有效 |
-| 绘日记搜索 | 多字段搜索（文案、shortcode、标签、人物、备注、翻译、日期、拆解笔记、合集、文件名）；最多 6 个关键词，按空格或标点切分，默认 AND，无结果时给出放宽建议；错字容错模糊匹配；命中片段高亮；`↑`/`↓` + `Enter` + `Esc` 键盘操作；保留最近 8 次搜索并可清空；可与日期范围、年 / 月、合集、收藏、翻译状态组合，公开端隐藏备注类与「只看未校对」控件 |
-| 标签 | 五个内置维度 + 自定义维度；增删改、颜色、使用计数、批量打标签 |
-| 翻译 | 日文原文 + 多语言槽位；OCR 草稿供校对；已译 / 未译筛选；CSV/JSON 导入导出 |
-| 合集 | 命名合集、多选加入、拖拽排序、封面、浏览、导出 md/json/csv |
-| 临摹拆解 | 构图 / 配色 / 线条 / 表情备注，自动取色，相似图推荐 |
-| 绘日记统计 | 概览卡片（作品数、作画天数、最长连续、审核进度）；月度柱状、年度概览与标签分布；角色排行；**人物组合** 环形图，分「单人 / 双人 / 多人」标签页并写明统计口径；**角色共现矩阵** 可在「主要角色（占全部绘日记 ≥5%）/ 全部角色」之间切换，颜色越深共现越多，附最高共现组合，点格子可筛选，超过 10 个角色时自动切换紧凑排版；**关系热力环** 按出场数排布，连线越粗表示共同出镜越多，悬停高亮、点击筛选；每位角色的 **首末登场** 并可跳转到对应作品；**标签演变** 按年统计，每个维度取前 8；**文本画像** 统计文案长度、高频词与 emoji；**数据可信度** 展示已确认 / 推断 / 缺失占比与跨月、跨年提示 |
-| 关于与联系 | 「关于」页和页脚都提供 GitHub 主页、站点仓库、两个小红书账号和微信公众号二维码。「关于」页另列版本号、构建时间、作品数、覆盖年份、角色数和标签数。 |
-| 数据与设置 | 完整标注 JSON 导入导出（合并或替换）、审核 JSON、翻译 CSV/JSON、发布种子导出、**仅 dev 的本地写回**、本地存储用量、待清理列表、重置、schema 与快捷键；当存储已满、损坏或不可用时，横幅会说明原因并提供 **导出完整标注 JSON** 与 **重试保存** |
-| 手机布局 | 可收缩的顶栏搜索、仍显示缩略图的紧凑日历、整行等分的翻阅分段控件、不使用固定 100vh、触摸时无蓝色高亮 |
+| 按日期查 | 在绘日记搜索框输入 `20241219`、`2024-12-19`、`12-19` 或 `12/19`，也可直接点选日历中的日期。结果按年份分组，附原帖链接，支持分享筛选后的网址。管理端还支持多选和查看推测日期。 |
+| 绘日记故事线 | 可连续阅读或逐张翻阅已发布的故事线。管理端可通过 shortcode 或 Instagram 链接创建故事线，检查重复和未匹配的条目，调整顺序并编辑章节备注、封面和标签。 |
+| 绘日记审核（管理端） | 待审 / 绘日记 / 非绘日记 / 全部 队列；大图审核；OCR 候选与裁切预览；推断日期 = 发布日 − 1 天；一键确认；`N` 标非绘日记；`←`/`→` 翻页；进度与剩余数；导出审核 JSON；`/diary-review` 是真实地址 |
+| OCR（管理端） | `npm run ocr` 识别画面上的手写日期并写入 `data/ocr.json`，审核页展示最多三个候选与置信度；仅 Windows、可选，只对清晰的日期文字有效 |
+| 绘日记搜索 | 按文案、shortcode、标签、角色、翻译、日期和文件名搜索。最多输入 6 个关键词，支持模糊匹配、命中高亮及清空搜索记录。管理端还可检索备注、拆解笔记和合集。 |
+| 标签（管理端） | 五个内置维度 + 自定义维度；增删改、颜色、使用计数、批量打标签 |
+| 翻译 | 查看已发布的翻译，按翻译状态筛选。管理端另有多语言翻译编辑、OCR 草稿校对和 CSV/JSON 导入导出。 |
+| 合集（管理端） | 命名合集、多选加入、拖拽排序、封面、浏览、导出 md/json/csv |
+| 临摹拆解（管理端） | 构图 / 配色 / 线条 / 表情备注，自动取色，相似图推荐 |
+| 绘日记统计 | 选择年份后可点击月度柱形打开当月日历。分别统计张数与有记录的天数，展示收录最多的月份和年份、最长连续天数与最长无记录时段。日均张数只按有记录的日期计算。 |
+| 角色、标签与文案 | 查看单人、两两组合和多人同框，在共现矩阵与关系图中查找同框作品，跳转到角色首次和最近一次出场的绘日记。可按年比较标签，查看文案长度、高频词与表情符号。日期统计区分已确认、推测和缺失日期，并比较日记日期与发布日期。 |
+| 关于与联系 | 关于页显示版本、构建时间、绘日记年份、角色与标签数量、档案来源数，以及绘日记、其他作品与随笔各自的收录量。关于页和页脚均有 GitHub、小红书链接与公众号二维码。 |
+| 数据与设置（管理端） | 完整标注 JSON 导入导出（合并或替换）、审核 JSON、翻译 CSV/JSON、发布种子导出、**仅 dev 的本地写回**、本地存储用量、待清理列表、重置、schema 与快捷键；当存储已满、损坏或不可用时，横幅会说明原因并提供 **导出完整标注 JSON** 与 **重试保存** |
+| 手机导航 | 底栏依次为首页、水母绘、其他作品、随笔与翻阅。日历、绘日记搜索和其他功能可从菜单进入。 |
 
 ### 键盘快捷键
 
 | 按键 | 作用 |
 | --- | --- |
-| `←` / `→` | 详情与翻阅中切换上一张 / 下一张；绘日记日历中切换上 / 下一年（输入框聚焦时不拦截） |
-| `Esc` | 关闭详情、弹窗或手机搜索面板 |
-| `/` | 在其他作品档案中聚焦档案搜索框，其他页面聚焦全局搜索 |
+| `←` / `→` | 在详情或翻阅中切换图片，在随笔中按筛选顺序切换文章，在日历中切换年份 |
+| `Page Up` / `Page Down` / `Home` / `End` | 在当前翻阅范围内跳至上一张、下一张、第一张或最后一张 |
+| `Esc` | 关闭详情、弹窗或手机搜索面板。在随笔正文中返回筛选后的目录。 |
+| `/` | 聚焦作品档案或随笔目录的搜索框。在随笔正文中打开目录搜索。其他页面有绘日记搜索框时聚焦该框。 |
 | `↑` / `↓` | 搜索框展开时在候选间上下移动 |
-| `R` | 随机一张 |
-| `F` | 收藏当前图 |
-| `Enter` | 审核页确认并前进；选择器中按输入新建或添加 |
-| `N` | 审核页标记为非绘日记 |
-| `1` / `2` | 详情页切换 信息 / 拆解 |
+| `R` | 在随笔目录中随机选一篇，在档案或翻阅中随机选一张，均遵循当前筛选范围。其他绘日记页面随机抽取绘日记。 |
+| `F` | 在绘日记详情或翻阅时切换收藏状态（仅管理端） |
+| `Enter` | 审核页确认并前进；选择器中按输入新建或添加（管理端） |
+| `N` | 审核页标记为非绘日记（管理端） |
+| `1` / `2` / `3` | 在绘日记详情中切换信息、翻译、拆解。拆解仅管理端可用。 |
 | `?` | 快捷键面板 |
 
 ---
 
-## 图片来源与命名
+## Instagram 图片来源与命名
 
 `scripts/build-index.mjs` 按以下顺序解析来源目录：
 
@@ -308,7 +341,7 @@ unknown-<原始文件名>.jpg
 - 画面上的手写日记日期必须由人工确认，不会被静默猜测。
 - OCR 最多给出三个带置信度的候选，年份按最接近发布日推断；OCR 只是线索，不是事实。
 - 没有可用 OCR 结果时，审核页预填 **发布日 − 1 天** 并标注 **推测**（跨月、跨年会正确进位）。
-- 只有已确认日期会进入 `data/public.json`，公开端不会把推测当作日期。
+- `data/public.json` 只导出已确认的绘日记日期。
 
 ---
 
@@ -316,7 +349,7 @@ unknown-<原始文件名>.jpg
 
 ### 1. 条目索引 — `public/data/index.json`
 
-由构建生成，前端只读：
+下例为管理端生成的 Instagram 索引。其他作品档案使用独立的 `public/art-media/index.json`。
 
 ```jsonc
 {
@@ -399,6 +432,12 @@ unknown-<原始文件名>.jpg
 
 以上示例值仅作示意，实际数据以你自己录入的名称为准。
 
+### 3. 水母随笔 — `public/notes-data/index.json`
+
+120 篇随笔各自保留 note 文章编号 `key`、原文链接、发布日期、主题、双语标题、封面、按原文顺序排列的正文与插图 `blocks`、译注 `notes`。配图引用作品档案中的 WebP 文件。120 张封面与 178 张正文配图正是其他作品档案 2,160 张中来自 note 的 298 张。随笔单独按篇计数。
+
+浏览器用 `namori.notes.language`、`namori.notes.size` 和 `namori.notes.bookmark` 记录阅读语言、字号与上次阅读位置。
+
 ### 数据集版本与重置
 
 `index.json` 带有基于文件列表与字节数计算的 `datasetId`。当 id 变化（新导入、删除图片）时，应用会丢弃旧标注并重新开始。**数据与设置 → 清空本地标注** 可随时重置。发布种子不含 `datasetId`，公开端加载后与公开索引绑定。
@@ -464,7 +503,7 @@ npm run import -- "C:\path\to\new\images"
 | --- | --- |
 | `npm run lint` | 用 ESLint 检查应用、脚本与测试 |
 | `npm run typecheck` | TypeScript 项目检查（不产出文件） |
-| `npm test` | 4 个 Vitest 套件、50 个用例：图库筛选、用户数据规范化、索引日期推断与公开数据裁剪 |
+| `npm test` | Vitest 覆盖绘日记、档案和随笔数据、图文关联、日期统计、搜索、导航、键盘焦点、布局、主题、静态页与联系链接。 |
 | `npm run build:public` | 与实际部署完全一致的产物，含数据裁剪、预渲染页面与 sitemap |
 
 `.github/workflows/ci.yml` 会在每个 Pull Request 以及非 `main` 分支的推送时运行上述流程；`.github/workflows/deploy.yml` 在 `main` 上再跑一遍后才上传 Pages 产物，任何一步失败都会阻止部署。
@@ -475,15 +514,15 @@ npm run import -- "C:\path\to\new\images"
 
 仓库：<https://github.com/PayayaKamo/namoridane.git>
 
-`vite.config.ts` 使用 `base: './'`，因此无需改动即可部署在 `https://<user>.github.io/<repo>/` 下。
+`vite.config.ts` 的公开端基础路径为 `/namoridane/`，管理端为 `/`。若部署到其他地址，请同步检查公开端基础路径及 `scripts/build-static-pages.mjs`、`src/lib/seo.ts`、`index.html` 中的站点地址。
 
-`.github/workflows/deploy.yml` 先跑质量闸门，再用 `npm run build:public` 构建，把 `dist/` 作为 Pages 产物上传，并通过 `actions/deploy-pages` 发布。产物包含每个栏目与每张作品的 HTML，以及 `sitemap.xml`、`robots.txt` 和 `404.html` 回退。
+`.github/workflows/deploy.yml` 完成检查后运行 `npm run build:public`，上传 `dist/`，并通过 `actions/deploy-pages` 发布。部署产物包含栏目、绘日记和随笔的独立 HTML、作品预览图与索引、`sitemap.xml`、`robots.txt` 和 `404.html`。
 
 1. 仓库 **Settings → Pages → Build and deployment → Source** 选择 **GitHub Actions**。
 2. 推送 `main` 并等待工作流完成。
 3. 打开 <https://payayakamo.github.io/namoridane/>。
 
-推送前请确认 `data/public.json` 已提交，否则公开构建没有数据。
+公开构建读取 `data/public.json`、`public/art-media/index.json` 和 `public/notes-data/index.json`。只改随笔文字时只需提交更新后的随笔索引。若配图有变动，请核对两份索引中的图片 ID，并一并提交新增的 WebP 文件。
 
 ---
 
@@ -491,7 +530,7 @@ npm run import -- "C:\path\to\new\images"
 
 - OCR 可选且仅支持 Windows（PowerShell WinRT，无额外依赖），只是审核辅助，日期始终由人工确认。
 - Instagram 评论没有抓取，站点不会伪造评论，也不会留下空评论区。
-- 日期只有在确认后才会发布，推测永远不会以事实形式出现在公开端。
+- 公开绘日记采用已确认的日记日期。其他作品档案使用发布日期、历史索引日期或上传日期，推算日期会单独标注，日期不明的图片排在末尾。
 - 语言按浏览器选择（`namori.locale`）或浏览器偏好决定，没有服务端语言协商。
 - 标注数据受浏览器 `localStorage` 容量限制。管理端会显示当前用量，保存失败时提示并提供 JSON 备份；数据较多时应及时导出并清理。
 - 公开站构建产物合计约 435 MB。绘日记包含原图与 WebP 派生图，作品档案约占 180 MB，只包含 WebP 展示图和索引。如需更轻量，可在 `scripts/build-index.mjs` 调整大图尺寸或去掉原图，代价是失去下载功能。
@@ -504,4 +543,4 @@ npm run import -- "C:\path\to\new\images"
 
 ## 许可
 
-本仓库的源代码以 [MIT 许可证](LICENSE) 公开。插画及原图的版权归 Namori 所有，**不在**该授权范围内，不得再分发原图。
+[MIT 许可证](LICENSE) 仅适用于本仓库的源代码。插画、照片、随笔原文及译文的版权归各自权利人所有，请勿再分发原图。

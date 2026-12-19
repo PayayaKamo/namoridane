@@ -512,6 +512,12 @@ function SourceInfo({ src }: { src: ArchiveSource }) {
         {src.small && <strong>{t('archive.small')}</strong>}
       </div>
       <div className="art-links">
+        {src.site === 'note' && (
+          <a className="art-essay-link" href={'#/notes/' + src.key + '/'}>
+            <Icon name="essay" size={15} />
+            {t('archive.readEssay')}
+          </a>
+        )}
         <a href={src.url} target="_blank" rel="noopener noreferrer">
           {t('archive.link')} ↗
         </a>

@@ -5,6 +5,7 @@ export const archive = {
   grid: 'ページ表示',
   masonry: '連続表示',
   read: 'めくる',
+  readEssay: 'エッセイを読む',
   readHere: 'ここからめくる',
   refine: '絞り込み',
   loadMore: 'さらに表示',

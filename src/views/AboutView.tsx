@@ -61,6 +61,8 @@ export function AboutView() {
     { label: t('about.site.tags'), value: numberFormat.format(summary.tags) },
     { label: t('shell.nav.archive'), value: numberFormat.format(__ARCHIVE_COUNT__) },
     { label: t('about.site.sources'), value: numberFormat.format(archiveSites.length) },
+    { label: t('shell.nav.notes'), value: numberFormat.format(__NOTE_COUNT__) },
+    { label: t('about.site.illustrations'), value: numberFormat.format(__NOTE_IMAGE_COUNT__) },
   ]
 
   return (

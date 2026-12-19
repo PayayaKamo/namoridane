@@ -5,6 +5,7 @@ export const archive = {
   grid: 'Pages',
   masonry: 'Masonry',
   read: 'Read',
+  readEssay: 'Read this essay',
   readHere: 'Read from here',
   refine: 'Filters',
   loadMore: 'Load more',

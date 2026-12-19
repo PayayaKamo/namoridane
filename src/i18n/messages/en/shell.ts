@@ -7,6 +7,7 @@ export const shell: ShellMessages = {
   footerCopy: 'Namori Diary',
   localeSwitch: 'Language',
   nav: {
+    notes: 'Essays',
     diary: 'Explore the diary',
     browse: 'Browse',
     organize: 'Organize',
@@ -32,6 +33,7 @@ export const shell: ShellMessages = {
     mobileLabel: 'Quick links',
   },
   mobile: {
+    notes: 'Essays',
     home: 'Home',
     gallery: 'Diary',
     archive: 'Artwork',
@@ -39,6 +41,11 @@ export const shell: ShellMessages = {
     reader: 'Reader',
   },
   page: {
+    notes: {
+      eyebrow: 'Essays',
+      title: 'Essays',
+      description: 'Read Namori’s essays from note in Japanese with Chinese translations, illustrations and translator’s notes.',
+    },
     home: { eyebrow: 'Overview', title: 'Overview' },
     calendar: { eyebrow: 'Calendar', title: 'Diary calendar' },
     gallery: { eyebrow: 'Gallery', title: 'Diary gallery' },

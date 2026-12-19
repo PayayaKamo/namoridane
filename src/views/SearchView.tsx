@@ -22,7 +22,7 @@ import { useI18n } from '../i18n'
 import '../styles-search.css'
 
 export function SearchView({ route }: { route: Route }) {
-  const { items, annotations, tags, dimensions, collections, tagUsage } = useStore()
+  const { items, annotations, tags, dimensions, collections, tagUsage, getDate } = useStore()
   const { t } = useI18n()
   const months = monthNames()
   const [filter, setFilter] = useState<FilterState>(() => ({
@@ -88,7 +88,10 @@ export function SearchView({ route }: { route: Route }) {
   const setDimMode = (dimId: string, mode: 'any' | 'all') =>
     setFilter((f) => ({ ...f, dimensionModes: { ...f.dimensionModes, [dimId]: mode } }))
 
-  const years = useMemo(() => [...new Set(items.map((i) => i.publishedAt.slice(0, 4)))].sort(), [items])
+  const years = useMemo(
+    () => [...new Set(items.map((item) => getDate(item).year).filter(Boolean))].sort((a, b) => a - b),
+    [items, getDate],
+  )
 
   const reset = () => setFilter(DEFAULT_FILTER)
 

@@ -1,5 +1,5 @@
 /**
- * 公开构建的后处理：为每张作品和主要页面生成独立的静态 HTML。
+ * 公开构建的后处理：为每张作品、每篇随笔和主要页面生成独立的静态 HTML。
  *
  * GitHub Pages 没有服务端 rewrite，深链直接打开或刷新需要真实文件；
  * 同时把 title / description / canonical / OG / JSON-LD 写进 HTML，
@@ -27,6 +27,11 @@ export const ROUTES = [
     title: '其他作品档案 · 水母绘日记 · Namori Diary',
     description:
       '浏览 Namori（なもり）在 X、Pixiv、Threads 和 note 等平台发布的插画、漫画与照片，查看发布日期和原帖出处。',
+  },
+  {
+    dir: 'notes',
+    title: '水母随笔 · 水母绘日记 · Namori Diary',
+    description: '阅读なもり在 note 发表的随笔，对照日文原文与中文译文，查看随文插图和译注。',
   },
   {
     dir: 'calendar',
@@ -87,15 +92,15 @@ function escapeXml(value) {
 function replaceMeta(html, kind, key, value) {
   const tag = `<meta ${kind}="${key}" content="${escapeHtml(value)}" />`
   const re = META_RE(kind, key)
-  if (re.test(html)) return html.replace(re, tag)
-  return html.replace('</head>', `    ${tag}\n  </head>`)
+  if (re.test(html)) return html.replace(re, () => tag)
+  return html.replace('</head>', () => `    ${tag}\n  </head>`)
 }
 
 function replaceHead(
   html,
   { title, description, url, image, imageAlt, imageWidth, imageHeight, type },
 ) {
-  let next = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(title)}</title>`)
+  let next = html.replace(/<title>[\s\S]*?<\/title>/i, () => `<title>${escapeHtml(title)}</title>`)
   next = replaceMeta(next, 'name', 'description', description)
   next = replaceMeta(next, 'property', 'og:type', type)
   next = replaceMeta(next, 'property', 'og:title', title)
@@ -118,16 +123,16 @@ function replaceHead(
 
 function replaceNoscript(html, content) {
   const re = /<noscript>[\s\S]*?<\/noscript>/i
-  if (re.test(html)) return html.replace(re, `<noscript>${content}</noscript>`)
+  if (re.test(html)) return html.replace(re, () => `<noscript>${content}</noscript>`)
   return html.replace(
     '<div id="root"></div>',
-    `<div id="root"></div>\n    <noscript>${content}</noscript>`,
+    () => `<div id="root"></div>\n    <noscript>${content}</noscript>`,
   )
 }
 
 function insertJsonLd(html, payload) {
   const script = `<script type="application/ld+json" id="page-seo-jsonld">${JSON.stringify(payload).replace(/</g, '\\u003c')}</script>`
-  return html.replace('</head>', `    ${script}\n  </head>`)
+  return html.replace('</head>', () => `    ${script}\n  </head>`)
 }
 
 function dateIso(annotation, item) {
@@ -175,6 +180,67 @@ export function renderRoute(template, route) {
   })
 }
 
+export function renderEssay(template, article) {
+  const { title, date, url: original, cover, blocks } = article
+  const url = SITE_URL + 'notes/' + article.key + '/'
+  const imageUrl = (asset) => SITE_URL + 'art-media/p/' + asset.id + '.webp'
+  const image = imageUrl(cover)
+  const description = captionSnippet(blocks.find((block) => block.type === 'p')?.zh || title.zh)
+  let page = replaceHead(template, {
+    title: title.zh + ' · 水母随笔 · Namori Diary',
+    description,
+    url,
+    image,
+    imageAlt: title.zh,
+    imageWidth: cover.w,
+    imageHeight: cover.h,
+    type: 'article',
+  })
+  page = replaceMeta(page, 'property', 'og:image:type', 'image/webp')
+  const body = blocks
+    .map((block) => {
+      const picture =
+        block.type === 'image'
+          ? '<img loading="lazy" style="max-width:100%" src="' +
+            escapeHtml(imageUrl(block)) +
+            '" alt="' +
+            escapeHtml(block.zh || block.ja) +
+            '" />'
+          : ''
+      return (
+        picture + '<p lang="ja">' + escapeHtml(block.ja) + '</p><p>' + escapeHtml(block.zh) + '</p>'
+      )
+    })
+    .join('')
+  page = replaceNoscript(
+    page,
+    '<article><h1>' +
+      escapeHtml(title.zh) +
+      '</h1><h2 lang="ja">' +
+      escapeHtml(title.ja) +
+      '</h2>' +
+      '<p>なもり · ' +
+      escapeHtml(date) +
+      ' · <a href="' +
+      escapeHtml(original) +
+      '">note 原文</a> · 中文为非官方译文</p>' +
+      body +
+      '</article>',
+  )
+  return insertJsonLd(page, {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: title.zh,
+    description,
+    datePublished: date,
+    inLanguage: ['ja', 'zh-CN'],
+    author: { '@type': 'Person', name: 'なもり', url: 'https://note.com/namoridane' },
+    isBasedOn: original,
+    url,
+    image,
+  })
+}
+
 function main() {
   const templatePath = path.join(DIST, 'index.html')
   const indexPath = path.join(DIST, 'data', 'index.json')
@@ -198,6 +264,16 @@ function main() {
   for (const route of ROUTES) {
     const page = renderRoute(template, route)
     writeFile(path.join(DIST, route.dir, 'index.html'), page)
+  }
+
+  const essays = JSON.parse(fs.readFileSync(path.join(DIST, 'notes-data', 'index.json'), 'utf8'))
+  const keys = new Set()
+  for (const article of essays) {
+    if (!/^n[0-9a-f]{12}$/.test(article.key) || keys.has(article.key)) {
+      throw new Error('随笔编号无效或重复 ' + article.key)
+    }
+    keys.add(article.key)
+    writeFile(path.join(DIST, 'notes', article.key, 'index.html'), renderEssay(template, article))
   }
 
   // 每张作品的独立页面
@@ -276,6 +352,10 @@ function main() {
       (route) =>
         `<url><loc>${SITE_URL}${route.dir}/</loc><lastmod>${generatedAt}</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>`,
     ),
+    ...essays.map(
+      ({ key }) =>
+        `<url><loc>${SITE_URL}notes/${key}/</loc><lastmod>${generatedAt}</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>`,
+    ),
     ...items.map((item) => {
       const annotation = annotations[item.id]
       const iso = dateIso(annotation, item)
@@ -301,7 +381,7 @@ ${urls.join('\n')}
   fs.copyFileSync(templatePath, path.join(DIST, '404.html'))
 
   console.log(
-    `[pages] ${items.length} 个作品页、${ROUTES.length} 个栏目页、sitemap 与 404.html 已生成`,
+    `[pages] ${items.length} 个作品页、${essays.length} 篇随笔、${ROUTES.length} 个栏目页、sitemap 与 404.html 已生成`,
   )
 }
 

@@ -52,6 +52,7 @@ export function HomeView() {
   const todayYear = new Date().getFullYear()
 
   const stats = useMemo(() => {
+    const yearCounts: Record<string, number> = {}
     let tagged = 0
     let favorites = 0
     let pending = 0
@@ -61,29 +62,24 @@ export function HomeView() {
       if (ann?.tags.length) tagged++
       if (ann?.favorite) favorites++
       const d = effectiveDate(item, ann)
+      if (d.year) yearCounts[d.year] = (yearCounts[d.year] ?? 0) + 1
       if (d.confirmed) confirmed++
       else pending++
     }
-    const years = [...new Set(items.map((item) => item.publishedAt.slice(0, 4)))].sort()
+    const years = Object.keys(yearCounts).sort()
     return {
       tagged,
       favorites,
       pending,
       confirmed,
+      yearCounts,
       yearFrom: years[0],
       yearTo: years[years.length - 1],
       yearCount: years.length,
     }
   }, [items, annotations])
 
-  const yearCounts = useMemo(() => {
-    const counts: Record<string, number> = {}
-    for (const item of items) {
-      const year = item.publishedAt.slice(0, 4)
-      counts[year] = (counts[year] ?? 0) + 1
-    }
-    return counts
-  }, [items])
+  const { yearCounts } = stats
   const yearMax = useMemo(() => Math.max(1, ...Object.values(yearCounts)), [yearCounts])
 
   const topTags = useMemo(
@@ -105,6 +101,7 @@ export function HomeView() {
             {t('home.hero.lead', {
               count: items.length.toLocaleString(locale),
               archiveCount: __ARCHIVE_COUNT__.toLocaleString(locale),
+              noteCount: __NOTE_COUNT__.toLocaleString(locale),
             })}
           </p>
           <div className="row row-wrap hero-actions">
@@ -115,6 +112,10 @@ export function HomeView() {
             <button className="btn btn-lg" onClick={() => navigate('/archive/')}>
               <Icon name="layers" size={16} />
               {t('shell.nav.archive')}
+            </button>
+            <button className="btn btn-lg" onClick={() => navigate('/notes/')}>
+              <Icon name="essay" size={16} />
+              {t('shell.nav.notes')}
             </button>
             <button className="btn btn-lg btn-ghost" onClick={() => navigate('/reader/')}>
               <Icon name="book" size={16} />
@@ -183,7 +184,7 @@ export function HomeView() {
         </div>
       )}
 
-      <section className={IS_PUBLIC ? "stat-grid public-overview" : "stat-grid"}>
+      <section className={IS_PUBLIC ? 'stat-grid public-overview' : 'stat-grid'}>
         <StatCard
           icon="gallery"
           label={t('home.stats.total')}
@@ -198,23 +199,31 @@ export function HomeView() {
             hint={t('home.stats.archiveHint')}
           />
         )}
+        {IS_PUBLIC && (
+          <StatCard
+            icon="essay"
+            label={t('shell.nav.notes')}
+            value={__NOTE_COUNT__.toLocaleString(locale)}
+            hint={t('home.essays.hint')}
+          />
+        )}
         <StatCard
           icon="calendar"
           label={t('home.stats.years')}
           value={`${stats.yearCount}`}
-          hint={`${stats.yearFrom} — ${stats.yearTo}`}
-        />
-        <StatCard
-          icon="tag"
-          label={t('home.stats.tagged')}
-          value={stats.tagged.toLocaleString(locale)}
-          hint={t('home.stats.taggedHint', {
-            count: tags.length,
-            uses: Object.values(tagUsage).reduce((a, b) => a + b, 0).toLocaleString(locale),
-          })}
+          hint={stats.yearCount ? `${stats.yearFrom} — ${stats.yearTo}` : '—'}
         />
         {!IS_PUBLIC && (
           <>
+            <StatCard
+              icon="tag"
+              label={t('home.stats.tagged')}
+              value={stats.tagged.toLocaleString(locale)}
+              hint={t('home.stats.taggedHint', {
+                count: tags.length,
+                uses: Object.values(tagUsage).reduce((a, b) => a + b, 0).toLocaleString(locale),
+              })}
+            />
             <StatCard
               icon="check"
               label={t('home.stats.pending')}
@@ -236,6 +245,29 @@ export function HomeView() {
             />
           </>
         )}
+      </section>
+
+      <section className="panel essay-picks" aria-labelledby="home-essays">
+        <div className="panel-head">
+          <h3 id="home-essays">{t('home.essays.title')}</h3>
+          <span>{t('home.essays.hint')}</span>
+          <a className="btn btn-ghost btn-sm" href="#/notes/">
+            {t('home.essays.all', { count: __NOTE_COUNT__ })}
+            <Icon name="right" size={14} />
+          </a>
+        </div>
+        <div className="essay-picks-list">
+          {__NOTE_PICKS__.map(({ key, date, title, image }) => (
+            <a key={key} href={'#/notes/' + key + '/'}>
+              <img src={BASE + 'art-media/t/' + image + '.webp'} width={110} height={78} loading="lazy" alt="" />
+              <span>
+                <time dateTime={date}>{date}</time>
+                <strong lang={locale === 'zh' ? 'zh' : 'ja'}>{locale === 'zh' ? title.zh : title.ja}</strong>
+                <span lang={locale === 'zh' ? 'ja' : 'zh'}>{locale === 'zh' ? title.ja : title.zh}</span>
+              </span>
+            </a>
+          ))}
+        </div>
       </section>
 
       <section className="home-grid">

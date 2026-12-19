@@ -3,7 +3,7 @@ import type { AboutMessages } from '../zh/about'
 export const about: AboutMessages = {
   eyebrow: 'About',
   title: 'About',
-  lead: 'Explore Namori’s Instagram diary (@namoridane) by date, character or tag. Other artwork collects illustrations, comics and photos from X, Pixiv, note, Threads, Namori’s former site and more.',
+  lead: 'Explore Namori’s Instagram diary (@namoridane) by date, character or tag. Other artwork collects illustrations, comics and photos from X, Pixiv, note, Threads, Namori’s former site and more. You can also read her essays from note in Japanese and Chinese.',
   findMe: 'Find me',
   links: {
     github: { label: 'GitHub profile', desc: 'Account and day-to-day updates' },
@@ -26,6 +26,7 @@ export const about: AboutMessages = {
     years: 'Diary years',
     characters: 'Diary characters',
     tags: 'Diary tags',
+    illustrations: 'Essay images (included in other artwork)',
     sources: 'Archive sources',
     note: 'The diary comes from Instagram. Open any other artwork for its sources and date information. This collection is for browsing, study and drawing practice.',
   },

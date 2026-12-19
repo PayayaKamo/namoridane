@@ -3,10 +3,15 @@ import type { HomeMessages } from '../zh/home'
 export const home: HomeMessages = {
   hero: {
     eyebrow: 'なもり  ·  Namori Diary',
-    title: 'なもりの絵日記とイラスト',
-    lead: 'なもり先生が Instagram で公開した手描きの絵日記 {count} 枚と、X、Pixiv、note、Threads などで発表したイラストや漫画、写真 {archiveCount} 枚を集めました。',
+    title: 'なもりの絵日記・イラスト・エッセイ',
+    lead: 'なもり先生の Instagram の絵日記 {count} 枚と、X や Pixiv などのイラスト・漫画・写真 {archiveCount} 枚を収録。note のエッセイ {noteCount} 編は日本語と中国語で読めます。',
     startReading: 'めくりはじめる',
     openCalendar: 'カレンダーを見る',
+  },
+  essays: {
+    title: 'おすすめのエッセイ',
+    all: '全 {count} 編を見る',
+    hint: '日本語原文・中国語訳',
   },
   daily: {
     label: '今日の1枚',

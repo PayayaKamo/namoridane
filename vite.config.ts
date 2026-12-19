@@ -6,6 +6,18 @@ import react from '@vitejs/plugin-react'
 import { applyReviewExport, sanitizePublicData, validateUserData } from './scripts/lib/public-data.mjs'
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url))
+// Keep the home page small. Article text is fetched only when the reader opens.
+type Essay = { key: string; index: number; title: { zh: string; ja: string }; date: string; cover: { id: string } }
+const artworks: { sources: { site: string }[] }[] = JSON.parse(
+  fs.readFileSync(path.join(ROOT, 'public/art-media/index.json'), 'utf8'),
+)
+const essays: Essay[] = JSON.parse(fs.readFileSync(path.join(ROOT, 'public/notes-data/index.json'), 'utf8'))
+const picks = [114, 58, 5].flatMap((index) => {
+  const article = essays.find((row) => row.index === index)
+  if (!article) return []
+  const { key, title, date, cover } = article
+  return [{ key, title, date, image: cover.id }]
+})
 const MAX_BODY_BYTES = 100 * 1024 * 1024
 const PKG = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')) as { version?: string }
 
@@ -304,7 +316,10 @@ export default defineConfig(({ command, mode }) => ({
     command === 'serve' && mode !== 'public' ? adminTrashPlugin() : null,
   ].filter(Boolean),
   define: {
-    __ARCHIVE_COUNT__: JSON.parse(fs.readFileSync(path.join(ROOT, 'public/art-media/index.json'), 'utf8')).length,
+    __NOTE_COUNT__: essays.length,
+    __NOTE_PICKS__: JSON.stringify(picks),
+    __ARCHIVE_COUNT__: artworks.length,
+    __NOTE_IMAGE_COUNT__: artworks.filter((work) => work.sources.some((s) => s.site === 'note')).length,
     __APP_MODE__: JSON.stringify(mode === 'public' ? 'public' : 'admin'),
     __APP_VERSION__: JSON.stringify(PKG.version ?? '0.0.0'),
     __BUILD_TIME__: JSON.stringify(new Date().toISOString()),

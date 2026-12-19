@@ -1,3 +1,4 @@
+import type { NoteArticle } from './notes'
 import type { DiaryItem, EffectiveDate } from '../types'
 import type { Route as AppRoute, RouteName } from './router'
 import { getLocale, localeTag, translate, type MessageKey } from '../i18n/core'
@@ -14,6 +15,7 @@ interface PageMeta {
 const descriptions: Partial<Record<RouteName, MessageKey>> = {
   gallery: 'lib.seo.description.gallery',
   archive: 'shell.page.archive.description',
+  notes: 'shell.page.notes.description',
   calendar: 'lib.seo.description.calendar',
   reader: 'lib.seo.description.reader',
   search: 'lib.seo.description.search',
@@ -30,6 +32,7 @@ const descriptions: Partial<Record<RouteName, MessageKey>> = {
 const staticPages = new Set<RouteName>([
   'gallery',
   'archive',
+  'notes',
   'calendar',
   'reader',
   'search',
@@ -97,7 +100,7 @@ function setSiteMeta(): void {
 
 /** 路由级标题、描述与分享卡（作品详情由 GalleryView 单独覆盖） */
 export function applyRouteSeo(route: AppRoute): void {
-  if (route.name === 'item') return
+  if (route.name === 'item' || (route.name === 'notes' && route.param)) return
   const meta = routeMeta(route.name)
   const { url } = meta
   const imageAlt = translate('lib.seo.coverAlt')
@@ -210,5 +213,45 @@ export function applyItemSeo(
         ],
       },
     ],
+  })
+}
+
+export function applyNoteSeo(article: NoteArticle) {
+  const lang = getLocale() === 'zh' ? 'zh' : 'ja'
+  const title = article.title[lang] + ' · ' + translate('shell.nav.notes') + ' · Namori Diary'
+  const description = captionSnippet(
+    article.blocks.find((b) => b.type === 'p')?.[lang] || article.title[lang],
+  )
+  const url = SITE_URL + 'notes/' + article.key + '/'
+  const image = SITE_URL + 'art-media/p/' + article.cover.id + '.webp'
+  document.title = title
+  setSiteMeta()
+  setCanonical(url)
+  setMeta('name', 'description', description)
+  setMeta('property', 'og:type', 'article')
+  setMeta('property', 'og:url', url)
+  setMeta('property', 'og:image:type', 'image/webp')
+  setMeta('property', 'og:image:width', String(article.cover.w))
+  setMeta('property', 'og:image:height', String(article.cover.h))
+  for (const [key, value] of Object.entries({
+    title,
+    description,
+    image,
+    'image:alt': article.title[lang],
+  })) {
+    setMeta('property', 'og:' + key, value)
+    setMeta('name', 'twitter:' + key, value)
+  }
+  setPageJsonLd({
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: article.title[lang],
+    datePublished: article.date,
+    inLanguage: ['ja', 'zh-CN'],
+    author: { '@type': 'Person', name: 'なもり', url: 'https://note.com/namoridane' },
+    isBasedOn: article.url,
+    url,
+    image,
+    description,
   })
 }

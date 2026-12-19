@@ -1,0 +1,52 @@
+@media (min-width: 901px) {
+  .stats-cards.stats-public {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.stats-view .stats-months {
+  gap: clamp(2px, 0.5vw, 7px);
+}
+
+.stats-months .bar-col {
+  border: 0;
+  padding: 0;
+  background: none;
+  border-radius: 5px;
+}
+
+.stats-months .bar-col:disabled {
+  cursor: default;
+  opacity: 1;
+}
+
+.stats-months .bar-col:not(:disabled):is(:hover, :focus-visible) .bar-track {
+  background: var(--accent-soft);
+}
+
+.stats-months .bar-col:not(:disabled):is(:hover, :focus-visible) :is(.bar-label, .bar-value) {
+  color: var(--accent-deep);
+  font-weight: 600;
+}
+
+.stats-months :is(.bar-value, .bar-label) {
+  color: var(--ink-2);
+  font-size: 11px;
+}
+
+.stats-view .stats-month-note {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 12px;
+  padding: 0;
+}
+
+.stats-month-note strong {
+  color: var(--ink-2);
+  font-weight: 600;
+}
+
+.stats-view .timeline-highlight :is(.num, strong) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}

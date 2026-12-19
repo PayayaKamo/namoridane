@@ -3,11 +3,30 @@ import type { CSSProperties, PointerEvent as ReactPointerEvent } from 'react'
 import { useStore } from '../state/store'
 import { Icon } from '../components/Icon'
 import { CharacterAvatar } from '../components/CharacterAvatar'
-import { formatFullDate, formatShortDate, monthNames, weekdayNames, effectiveDate } from '../lib/dates'
+import { formatFullDate, formatShortDate, monthNames, weekdayNames } from '../lib/dates'
+import { diaryDateStats } from '../lib/diaryStats'
+import '../styles-stats.css'
 import { IS_PUBLIC } from '../lib/appMode'
 import { navigate } from '../lib/router'
 import type { DiaryItem } from '../types'
 import { useI18n } from '../i18n'
+
+function readPreference(key: string) {
+  if (typeof window === 'undefined') return null
+  try {
+    return window.localStorage.getItem(key)
+  } catch {
+    return null
+  }
+}
+
+function savePreference(key: string, value: string) {
+  try {
+    window.localStorage.setItem(key, value)
+  } catch {
+    // Charts remain interactive even when browser storage is disabled.
+  }
+}
 
 const BASE = import.meta.env.BASE_URL
 const CAST_RADIUS = 62
@@ -191,13 +210,13 @@ export function StatsView() {
     data,
     getDate,
   } = useStore()
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
   const [openDims, setOpenDims] = useState<Record<string, boolean>>({})
   const [hoveredCast, setHoveredCast] = useState<'single' | 'double' | 'multi' | null>(null)
   const [evoDim, setEvoDim] = useState('')
   const [hoverNode, setHoverNode] = useState<string | null>(null)
   const [relationLayout, setRelationLayout] = useState<RelationLayout>(() =>
-    localStorage.getItem('namori.stats.relationLayout') === 'planet' ? 'planet' : 'ring',
+    readPreference('namori.stats.relationLayout') === 'planet' ? 'planet' : 'ring',
   )
   const [planetPositions, setPlanetPositions] = useState<Record<string, { x: number; y: number }>>({})
   const planetRef = useRef<PlanetSim | null>(null)
@@ -206,19 +225,19 @@ export function StatsView() {
   const dragMovedRef = useRef(false)
   const changeRelationLayout = (layout: RelationLayout) => {
     setRelationLayout(layout)
-    localStorage.setItem('namori.stats.relationLayout', layout)
+    savePreference('namori.stats.relationLayout', layout)
   }
   const [isMobile, setIsMobile] = useState(
     () => typeof window !== 'undefined' && window.matchMedia('(max-width: 760px)').matches,
   )
   const [savedCoocMode, setSavedCoocMode] = useState<CoocMode>(() =>
-    localStorage.getItem('namori.stats.coocMode') === 'all' ? 'all' : 'major',
+    readPreference('namori.stats.coocMode') === 'all' ? 'all' : 'major',
   )
   // 手机屏幕较窄，固定使用主要角色档位
   const coocMode: CoocMode = isMobile ? 'major' : savedCoocMode
   const changeCoocMode = (mode: CoocMode) => {
     setSavedCoocMode(mode)
-    localStorage.setItem('namori.stats.coocMode', mode)
+    savePreference('namori.stats.coocMode', mode)
   }
   useEffect(() => {
     const media = window.matchMedia('(max-width: 760px)')
@@ -227,97 +246,47 @@ export function StatsView() {
     return () => media.removeEventListener('change', onChange)
   }, [])
   const [castTab, setCastTab] = useState<'single' | 'double' | 'multi'>(() => {
-    const saved = localStorage.getItem('namori.stats.castTab')
+    const saved = readPreference('namori.stats.castTab')
     return saved === 'double' || saved === 'multi' ? saved : 'single'
   })
   const changeCastTab = (tab: 'single' | 'double' | 'multi') => {
     setCastTab(tab)
-    localStorage.setItem('namori.stats.castTab', tab)
+    savePreference('namori.stats.castTab', tab)
   }
-  const [year, setYear] = useState(() => {
-    // 无年份归属的条目（year 为 0）不参与年度分组
-    const years = [...new Set(items.map((i) => getDate(i).year).filter((y) => y > 0))].sort()
-    return years[years.length - 1] ?? new Date().getFullYear()
-  })
+  const [selectedYear, setYear] = useState<number>()
+  const timeline = useMemo(
+    () =>
+      diaryDateStats(
+        items.map((item) => ({
+          ...getDate(item),
+          publishedAt: item.dateKnown ? item.publishedAt : undefined,
+        })),
+      ),
+    [items, getDate],
+  )
+  // The public seed can arrive after the index. Resolve the default from the current dates.
+  const activeYear =
+    timeline.years.find(({ year }) => year === selectedYear) ?? timeline.years[timeline.years.length - 1]
+  const maxYear = Math.max(1, ...timeline.years.map(({ count }) => count))
+  const maxMonth = activeYear ? Math.max(...activeYear.months.map(({ count }) => count)) : 1
 
   const summary = useMemo(() => {
-    const dates = new Set<string>()
-    let confirmed = 0
     let favorites = 0
     let withNotes = 0
     let tagged = 0
-    let minDate = ''
-    let maxDate = ''
     for (const item of items) {
-      const d = effectiveDate(item, annotations[item.id])
-      dates.add(d.iso)
-      // 没有日期的条目不参与覆盖跨度，避免把起始日期清空
-      if (d.iso) {
-        if (!minDate || d.iso < minDate) minDate = d.iso
-        if (!maxDate || d.iso > maxDate) maxDate = d.iso
-      }
-      if (d.confirmed) confirmed++
       if (annotations[item.id]?.favorite) favorites++
       if (annotations[item.id]?.note || annotations[item.id]?.study) withNotes++
       if (annotations[item.id]?.tags.length) tagged++
     }
-    const sorted = [...dates].sort()
-    let longest = 0
-    let current = 0
-    let prev: number | null = null
-    for (const iso of sorted) {
-      const t = new Date(`${iso}T00:00:00`).getTime()
-      if (prev !== null && t - prev === 86400000) current++
-      else current = 1
-      longest = Math.max(longest, current)
-      prev = t
-    }
-    const posts = new Set(items.map((i) => i.shortcode))
     return {
-      confirmed,
       favorites,
       withNotes,
       tagged,
-      days: dates.size,
-      minDate,
-      maxDate,
-      longest,
-      posts: posts.size,
+      posts: new Set(items.map((i) => i.shortcode)).size,
       multi: items.filter((i) => i.postCount > 1).length,
     }
   }, [items, annotations])
-
-  const yearCounts = useMemo(() => {
-    const counts = new Map<number, number>()
-    for (const item of items) {
-      const y = getDate(item).year
-      if (!y) continue // 没有年份归属的条目不生成年份分组
-      counts.set(y, (counts.get(y) ?? 0) + 1)
-    }
-    return [...counts.entries()].sort((a, b) => a[0] - b[0])
-  }, [items, getDate])
-
-  const maxYear = Math.max(1, ...yearCounts.map(([, c]) => c))
-
-  const monthCounts = useMemo(() => {
-    const counts = Array.from({ length: 12 }, () => 0)
-    for (const item of items) {
-      const d = getDate(item)
-      if (d.year === year && counts[d.month - 1] !== undefined) counts[d.month - 1]++
-    }
-    return counts
-  }, [items, getDate, year])
-  const maxMonth = Math.max(1, ...monthCounts)
-
-  const monthDays = useMemo(() => {
-    const sets = Array.from({ length: 12 }, () => new Set<string>())
-    for (const item of items) {
-      const d = getDate(item)
-      const bucket = d.year === year ? sets[d.month - 1] : undefined
-      if (bucket) bucket.add(d.iso)
-    }
-    return sets.map((s) => s.size)
-  }, [items, getDate, year])
 
   const tagGroups = useMemo(
     () =>
@@ -393,51 +362,6 @@ export function StatsView() {
   const pct = (count: number, total: number) => (total ? `${Math.round((count / total) * 100)}%` : '0%')
   const months = monthNames()
   const weekdays = weekdayNames()
-
-  // 时间轴：星期分布、最活跃月份/年份、最长断更区间
-  const timeline = useMemo(() => {
-    const weekday = Array.from({ length: 7 }, () => 0)
-    const monthTotals = Array.from({ length: 12 }, () => 0)
-    const yearTotals = new Map<number, number>()
-    const drawingDays = new Set<string>()
-    let inferredItems = 0
-    for (const item of items) {
-      const d = getDate(item)
-      if (!d.iso) continue
-      if (!d.confirmed) inferredItems++
-      drawingDays.add(d.iso)
-      weekday[new Date(`${d.iso}T00:00:00`).getDay()]++
-      if (d.month >= 1 && d.month <= 12) monthTotals[d.month - 1]++
-      if (d.year) yearTotals.set(d.year, (yearTotals.get(d.year) ?? 0) + 1)
-    }
-    const sortedDays = [...drawingDays].sort()
-    let gapDays = 0
-    let gapFrom = ''
-    let gapTo = ''
-    for (let i = 1; i < sortedDays.length; i += 1) {
-      const diff =
-        Math.round(
-          (Date.parse(`${sortedDays[i]}T00:00:00`) - Date.parse(`${sortedDays[i - 1]}T00:00:00`)) / 86400000,
-        ) - 1
-      if (diff > gapDays) {
-        gapDays = diff
-        gapFrom = sortedDays[i - 1]
-        gapTo = sortedDays[i]
-      }
-    }
-    const topMonthIndex = monthTotals.reduce((best, count, idx) => (count > monthTotals[best] ? idx : best), 0)
-    const topYearEntry = [...yearTotals.entries()].sort((a, b) => b[1] - a[1] || b[0] - a[0])[0]
-    return {
-      weekday,
-      drawingDays: drawingDays.size,
-      inferredItems,
-      gapDays,
-      gapFrom,
-      gapTo,
-      topMonth: monthTotals[topMonthIndex] ? { index: topMonthIndex, count: monthTotals[topMonthIndex] } : null,
-      topYear: topYearEntry ? { year: topYearEntry[0], count: topYearEntry[1] } : null,
-    }
-  }, [items, getDate])
 
   // 角色共现的基础数据：“主要角色”按出场张数占全部绘日记的比例自动判定
   const coocBase = useMemo(() => {
@@ -607,7 +531,7 @@ export function StatsView() {
     if (!activeEvoDim) return null
     const dimTags = tags.filter((tag) => tag.dimensionId === activeEvoDim.id)
     const dimTagIds = new Set(dimTags.map((tag) => tag.id))
-    const years = yearCounts.map(([y]) => y)
+    const years = timeline.years.map(({ year }) => year)
     const byTag = new Map<string, Map<number, number>>()
     for (const item of items) {
       const y = getDate(item).year
@@ -630,7 +554,7 @@ export function StatsView() {
       .slice(0, 8)
     const max = Math.max(1, ...rows.flatMap((row) => row.byYear))
     return { dim: activeEvoDim, years, rows, max }
-  }, [activeEvoDim, tags, items, annotations, getDate, yearCounts])
+  }, [activeEvoDim, tags, items, annotations, getDate, timeline.years])
 
   // 文本画像：文案长度、高频词与 emoji（基于原始 caption，不做翻译）
   const textProfile = useMemo(() => {
@@ -715,23 +639,14 @@ export function StatsView() {
     }
   }, [items])
 
-  // 数据可信度：确认/推断/无日期比例，以及跨月、跨年提示数量
-  const trust = useMemo(() => {
-    let confirmed = 0
-    let inferred = 0
-    let missing = 0
-    let rolloverMonth = 0
-    let rolloverYear = 0
-    for (const item of items) {
-      const d = getDate(item)
-      if (!d.iso) missing++
-      else if (d.confirmed) confirmed++
-      else inferred++
-      if (item.rollover === 'month') rolloverMonth++
-      else if (item.rollover === 'year') rolloverYear++
-    }
-    return { confirmed, inferred, missing, rolloverMonth, rolloverYear, total: items.length }
-  }, [items, getDate])
+  const trust = {
+    confirmed: timeline.confirmed,
+    inferred: timeline.inferredItems,
+    missing: timeline.missing,
+    rolloverMonth: timeline.rolloverMonth,
+    rolloverYear: timeline.rolloverYear,
+    total: items.length,
+  }
 
   const openCharacter = (id: string) => navigate(`/characters?char=${encodeURIComponent(id)}`)
   const charName = (id: string) => tagMap.get(id)?.name ?? id
@@ -767,17 +682,19 @@ export function StatsView() {
           <div className="page-eyebrow">{t('shell.page.stats.eyebrow')}</div>
           <h2 className="page-title">{t('shell.page.stats.title')}</h2>
           <div className="page-sub">
-            {t('stats.overview.subtitle', {
-              from: summary.minDate,
-              to: summary.maxDate,
-              count: items.length,
-              posts: summary.posts,
-            })}
+            {timeline.drawingDays
+              ? t('stats.overview.subtitle', {
+                  from: timeline.minDate,
+                  to: timeline.maxDate,
+                  count: items.length,
+                  posts: summary.posts,
+                })
+              : t('stats.overview.undated', { count: items.length, posts: summary.posts })}
           </div>
         </div>
       </div>
 
-      <div className="stats-cards">
+      <div className={IS_PUBLIC ? 'stats-cards stats-public' : 'stats-cards'}>
         <div className="stat-card">
           <div className="stat-top">
             <span className="stat-icon"><Icon name="gallery" size={16} /></span>
@@ -791,8 +708,8 @@ export function StatsView() {
             <span className="stat-icon"><Icon name="calendar" size={16} /></span>
             <span className="stat-label">{t('stats.cards.drawingDays')}</span>
           </div>
-          <div className="stat-value num">{summary.days}</div>
-          <div className="stat-hint">{t('stats.cards.longestStreak', { count: summary.longest })}</div>
+          <div className="stat-value num">{timeline.drawingDays}</div>
+          <div className="stat-hint">{t('stats.cards.longestStreak', { count: timeline.longest })}</div>
         </div>
         <div className="stat-card">
           <div className="stat-top">
@@ -822,8 +739,8 @@ export function StatsView() {
                 <span className="stat-icon"><Icon name="check" size={16} /></span>
                 <span className="stat-label">{t('stats.cards.confirmedDates')}</span>
               </div>
-              <div className="stat-value num">{summary.confirmed}</div>
-              <div className="stat-hint">{t('stats.cards.pendingReview', { count: items.length - summary.confirmed })}</div>
+              <div className="stat-value num">{timeline.confirmed}</div>
+              <div className="stat-hint">{t('stats.cards.pendingReview', { count: items.length - timeline.confirmed })}</div>
             </div>
             <div className="stat-card">
               <div className="stat-top">
@@ -841,32 +758,55 @@ export function StatsView() {
         <section className="panel">
           <div className="panel-head">
             <h3>{t('stats.monthly.title')}</h3>
-            <select className="select select-mini" value={year} onChange={(e) => setYear(Number(e.target.value))}>
-              {yearCounts.map(([y]) => (
-                <option key={y} value={y}>
-                  {t('common.yearLabel', { year: y })}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className="bar-chart">
-            {monthCounts.map((count, idx) => (
-              <div
-                key={idx}
-                className="bar-col"
-                title={t('stats.monthly.barTooltip', { month: months[idx], count, days: monthDays[idx] })}
+            {activeYear && (
+              <select
+                className="select select-mini"
+                aria-label={t('stats.monthly.selectYear')}
+                value={activeYear.year}
+                onChange={(e) => setYear(Number(e.target.value))}
               >
-                <span className="bar-value num">{count || ''}</span>
-                <div className="bar-track">
-                  <div className="bar-fill" style={{ height: `${(count / maxMonth) * 100}%` }} />
-                </div>
-                <span className="bar-label">{idx + 1}</span>
+                {timeline.years.map(({ year }) => (
+                  <option key={year} value={year}>
+                    {t('common.yearLabel', { year })}
+                  </option>
+                ))}
+              </select>
+            )}
+          </div>
+          {activeYear ? (
+            <>
+              <div className="bar-chart stats-months">
+                {activeYear.months.map(({ month, count, days }) => {
+                  const label = t('stats.monthly.barTooltip', { month: months[month - 1], count, days })
+                  return (
+                    <button
+                      type="button"
+                      key={month}
+                      className="bar-col"
+                      aria-label={label}
+                      title={label}
+                      disabled={!count}
+                      onClick={() => navigate(`/calendar/?y=${activeYear.year}&m=${month}`)}
+                    >
+                      <span className="bar-value num">{count || ''}</span>
+                      <span className="bar-track">
+                        {count > 0 && <span className="bar-fill" style={{ height: `${(count / maxMonth) * 100}%` }} />}
+                      </span>
+                      <span className="bar-label">{month}</span>
+                    </button>
+                  )
+                })}
               </div>
-            ))}
-          </div>
-          <div className="faint" style={{ fontSize: 11.5, marginTop: 8 }}>
-            {t('stats.monthly.hint')}
-          </div>
+              <p className="stats-note stats-month-note">
+                <strong aria-live="polite">
+                  {t('stats.monthly.total', { count: activeYear.count, days: activeYear.days })}
+                </strong>
+                {t('stats.monthly.hint')}
+              </p>
+            </>
+          ) : (
+            <p className="stats-note">{t('stats.timeline.noData')}</p>
+          )}
         </section>
 
         <section className="panel">
@@ -874,7 +814,7 @@ export function StatsView() {
             <h3>{t('stats.yearly.title')}</h3>
           </div>
           <div className="year-table">
-            {yearCounts.map(([y, count]) => (
+            {timeline.years.map(({ year: y, count }) => (
               <div key={y} className="year-row">
                 <span className="num">{y}</span>
                 <div className="year-track">
@@ -888,11 +828,17 @@ export function StatsView() {
           <div className="meta-list">
             <div className="meta-row">
               <span>{t('stats.yearly.average')}</span>
-              <span className="num">{t('common.itemCount', { count: (items.length / Math.max(1, summary.days)).toFixed(2) })}</span>
+              <span className="num">
+                {timeline.average == null
+                  ? '—'
+                  : t('common.itemCount', {
+                      count: timeline.average.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+                    })}
+              </span>
             </div>
             <div className="meta-row">
               <span>{t('stats.yearly.span')}</span>
-              <span className="num">{summary.minDate} → {summary.maxDate}</span>
+              <span className="num">{timeline.drawingDays ? `${timeline.minDate} → ${timeline.maxDate}` : '—'}</span>
             </div>
             {!IS_PUBLIC && (
               <div className="meta-row">
@@ -908,16 +854,23 @@ export function StatsView() {
         <div className="panel-head">
           <h3>{t('stats.timeline.title')}</h3>
           <span className="faint">
-            {t('stats.timeline.subtitle', { days: timeline.drawingDays, years: yearCounts.length })}
+            {t('stats.timeline.subtitle', { days: timeline.drawingDays, years: timeline.years.length })}
           </span>
         </div>
         <div className="timeline-highlights">
           <div className="timeline-highlight">
             <span className="timeline-highlight-label">{t('stats.timeline.topMonth')}</span>
-            <strong>{timeline.topMonth ? months[timeline.topMonth.index] : '—'}</strong>
+            <strong>
+              {timeline.topMonth
+                ? t('stats.timeline.monthLabel', {
+                    year: timeline.topMonth.year,
+                    month: months[timeline.topMonth.month - 1],
+                  })
+                : '—'}
+            </strong>
             <span className="num">
               {timeline.topMonth
-                ? t('stats.timeline.monthValue', { count: timeline.topMonth.count })
+                ? t('stats.timeline.monthValue', { count: timeline.topMonth.count, days: timeline.topMonth.days })
                 : t('stats.timeline.noData')}
             </span>
           </div>
@@ -937,7 +890,7 @@ export function StatsView() {
                     from: formatShortDate(timeline.gapFrom),
                     to: formatShortDate(timeline.gapTo),
                   })
-                : t('stats.timeline.gapNone')}
+                : t(timeline.drawingDays ? 'stats.timeline.gapNone' : 'stats.timeline.noData')}
             </span>
           </div>
         </div>

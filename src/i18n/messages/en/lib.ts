@@ -16,7 +16,7 @@ export const lib: LibMessages = {
     itemFallback: 'View the full image and the original Instagram post.',
     itemAlt: 'Illustration from Namori’s diary{date}',
     description: {
-      home: 'Explore Namori’s illustrated diary from Instagram, plus illustrations, comics and photos from X, Pixiv, note, Threads and other sites. Find diary entries by date, character or tag, or browse the diary and other works in sequence.',
+      home: 'Explore Namori’s Instagram diary by date or character, browse artwork from X, Pixiv, note and Threads, and read essays in Japanese with Chinese translations.',
       gallery:
         'Browse Namori’s illustrated diary by year and month. Filter by character or tag and open the original Instagram posts.',
       calendar:
