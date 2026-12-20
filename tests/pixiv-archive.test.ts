@@ -51,6 +51,18 @@ describe('Pixiv 旧作与出处', () => {
     expect(find('64404329')[0].source).toMatchObject({ date: '2017-08-14', postedJst: '04:28' })
   })
 
+  it.each([
+    ['60703531', 18],
+    ['60703092', 16],
+  ] as const)('按 Pixiv 作品号 %s 翻阅时保留完整页序', (key, count) => {
+    const album = find(key)
+    expect(album.map(({ source }) => source.part)).toEqual(
+      Array.from({ length: count }, (_, i) => i + 1),
+    )
+    expect(album.every(({ source }) => source.count === count && source.key === key)).toBe(true)
+    expect(album[8].source).toMatchObject({ part: 9, via: 'snapshot' })
+  })
+
   it('2016年いろいろ 的 19 张图片顺序完整，原有末页链接和 X 对照不变', () => {
     const album = find('60703478')
     expect(album.map(({ source }) => source.part)).toEqual(
