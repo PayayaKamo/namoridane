@@ -9,7 +9,7 @@ A personal archive of **Namori’s** (なもり) drawings and writing. Find a *Y
 | Collection | Size | Explore |
 | --- | ---: | --- |
 | [Diary gallery](https://payayakamo.github.io/namoridane/gallery/) | 1,037 pages | Browse by date, character or tag and open the original Instagram posts |
-| [Other artwork](https://payayakamo.github.io/namoridane/archive/) | 2,167 images | Filter illustrations, comics and photos from seven sources in a paged grid or masonry layout |
+| [Other artwork](https://payayakamo.github.io/namoridane/archive/) | 2,216 images | Filter illustrations, comics and photos from seven sources in a paged grid or masonry layout |
 | [Essays](https://payayakamo.github.io/namoridane/notes/) | 120 essays | Search Japanese and Chinese text, compare paragraphs and enlarge illustrations |
 
 The diary spans 1,035 distinct dates. The repository contains 1,123 Instagram images. The public diary and its statistics exclude the 86 images identified as other work.
@@ -24,7 +24,7 @@ Start with [絵日記 (Illustrated diary)](https://payayakamo.github.io/namorida
 
 The [catalogue](https://payayakamo.github.io/namoridane/notes/) covers April 6, 2024 to December 31, 2025. Filter by topic, year or month. Press `/` to search titles, paragraphs and captions. Read in Japanese, Chinese or both, use the arrow keys to move between essays, and press Escape to return to the catalogue. The browser remembers your language, font size and last reading position.
 
-Each essay links to [Namori’s original post on note](https://note.com/namoridane). The Chinese translations and annotations are unofficial. All 120 covers and 178 inline illustrations are already included in the 2,167 images in Other artwork. Open an image from note there to jump to its essay.
+Each essay links to [Namori’s original post on note](https://note.com/namoridane). The Chinese translations and annotations are unofficial. All 120 covers and 178 inline illustrations are already included in the 2,216 images in Other artwork. Open an image from note there to jump to its essay.
 
 **Japanese PDF editions** · [Original note links](https://payayakamo.github.io/namoridane/notes-data/namori-note.pdf) · [Bilingual site links](https://payayakamo.github.io/namoridane/notes-data/namori-web.pdf). Both contain all 120 essays in Japanese (144 A4 pages, about 66 MiB each). The second edition links each essay’s QR code and printed URL to its Japanese and Chinese reading page. The header still links to the original on note.
 
@@ -50,9 +50,10 @@ Some Pixiv posts are no longer available. Where possible, the details link to an
 
 - **Choose a layout.** Select **Pages** for 36 images per page or **Masonry** for continuous scrolling. Your browser remembers the choice.
 - **Read in sequence.** Choose **Read** above the filtered results, or open an image and choose **Read from here**. The reader keeps your filters and sort order. **Back to archive** returns you to the current image in the results.
-- **Check the source.** Open an image to see related pages, source links and notes on estimated dates or reduced copies. Use the arrow keys to move and Esc to close. Undated entries appear last. Animated posts use local previews and play from X’s video server.
+- **Check the source.** Open an image to see related pages, source links and notes on estimated dates or reduced copies. Use the arrow keys to move and Esc to close. Undated entries appear last.
+- **Play a clip.** Try [drawing from rough sketch to line art](https://payayakamo.github.io/namoridane/archive/?site=X&q=1184351130391760897&view=79205f43787a65961448). Open a video or animation in the gallery or reader and press play. The five videos play once and the five animated GIFs loop. Their covers count once in the archive total.
 
-Archive entries stay separate from the diary calendar, reviews and statistics. Files with identical SHA-256 digests or identical large WebP previews share a single card with all their sources. The Pages build uses only the manifest and WebP previews in `public/art-media/` for this section. The two preview sizes have maximum edges of 360 and 1120 pixels.
+Archive entries stay separate from the diary calendar, reviews and statistics. Files with identical SHA-256 digests or identical large WebP previews share a single card with all their sources. The site serves the index, WebP previews (360 and 1120 pixels on the long edge) and MP4 files from `public/art-media/`. Playback does not require an X account.
 
 To refresh the archive locally, run `python scripts/prepare-archive.py "<archive root>"` with Python 3.10+ and then `node scripts/build-archive.mjs`. The default root is the repository's parent directory. The importer reads the curated X and Threads indexes and the note reader. Local source paths stay in the ignored `.cache/` directory.
 
@@ -162,7 +163,7 @@ The repository includes Instagram originals in `images/original/`, artwork previ
 | Collections, annotation import/export, excluded items, bulk edits and original-image ZIP downloads | Yes | No |
 | Local JSON write-back | Dev server only | Not compiled in |
 | Instagram images | All 1,123 images in the repository | 1,037 confirmed diary pages |
-| Other artwork | 2,167 images from 7 sources | Same collection, counted separately from the diary |
+| Other artwork | 2,216 images from 7 sources | Same collection, counted separately from the diary |
 | Essays | 120 essays in Japanese with Chinese translations | Same text, illustrations and translator’s notes |
 | UI languages | Chinese / Japanese / English | Chinese / Japanese / English |
 | Deep links | Dev-server fallback | Static HTML for each section, diary page and essay, plus `404.html` |
@@ -239,7 +240,7 @@ namoridane/
 │  ├─ namori_icon.webp      # site icon (plus PNG 32/48/180/192 and ICO fallbacks)
 │  ├─ characters/           # 512×512 placeholder avatars for preset characters
 │  ├─ wechat-qr.webp        # WeChat official account QR code (About and footer)
-│  ├─ art-media/            # Other artwork manifest and WebP previews
+│  ├─ art-media/            # Other artwork index, WebP previews and MP4 clips
 │  ├─ notes-data/index.json # Bilingual essays, image IDs and translator’s notes
 │  ├─ og-cover.jpg          # Open Graph cover image
 │  ├─ robots.txt            # crawler rules
@@ -441,7 +442,7 @@ Sample values above are illustrative and translated; real stores keep whatever n
 
 ### 3. Essays — `public/notes-data/index.json`
 
-Each of the 120 entries has a note `key`, source URL, publication date, topic, bilingual title, cover, ordered `blocks` and translator’s `notes`. Image blocks reference the same WebP files as the artwork archive. The 120 covers and 178 inline illustrations account for the 298 note images already included in the 2,167 artworks. The essays are counted separately from diary pages and artwork.
+Each of the 120 entries has a note `key`, source URL, publication date, topic, bilingual title, cover, ordered `blocks` and translator’s `notes`. Image blocks reference the same WebP files as the artwork archive. The 120 covers and 178 inline illustrations account for the 298 note images already included in the 2,216 artworks. The essays are counted separately from diary pages and artwork.
 
 The browser remembers the reading language, text size and last reading position under `namori.notes.language`, `namori.notes.size` and `namori.notes.bookmark`.
 
@@ -529,7 +530,7 @@ Repository: <https://github.com/PayayaKamo/namoridane.git>
 2. Push `main` and wait for the workflow.
 3. Open <https://payayakamo.github.io/namoridane/>.
 
-The public build uses `data/public.json`, `public/art-media/index.json` and `public/notes-data/index.json`. Text-only edits to essays need only the updated essay index. When images change, check the image IDs in both indexes and commit any new WebP previews.
+The public build uses `data/public.json`, `public/art-media/index.json` and `public/notes-data/index.json`. Text-only edits to essays need only the updated essay index. When images change, check the image IDs in both indexes and commit any new WebP previews. For video updates, check each source’s `clip` against the first 20 characters of the MP4 SHA-256 digest and commit the corresponding `v/<clip>.mp4` with both poster sizes.
 
 ---
 
@@ -540,7 +541,7 @@ The public build uses `data/public.json`, `public/art-media/index.json` and `pub
 - The public diary uses confirmed diary dates. Other artwork can show post dates, historical index dates, upload dates or labelled estimates. Items with no known date appear last.
 - The language is chosen per browser (`namori.locale`) or from the browser preference; there is no server-side negotiation.
 - Annotations are limited by browser `localStorage`. The admin shows the current usage, warns when a save fails and offers a JSON backup, but large collections should be exported and cleared when needed.
-- The public build is about 435 MB in total. The diary includes original images and WebP copies. The artwork archive adds about 180 MB of WebP previews and metadata. Reduce the large-image size or drop originals in `scripts/build-index.mjs` for a lighter deploy, at the cost of download features.
+- The public build totals about 580 MB. Other artwork uses about 181 MB for WebP images, MP4 clips and metadata. The two essay PDFs use about 139 MB together. The diary includes original images for download and WebP copies for browsing.
 
 ---
 

@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
 import { describe, expect, it } from 'vitest'
-import { archiveSites, mediaUrl, type Artwork } from '../src/lib/archive'
+import { archiveSites, clipUrl, mediaUrl, type Artwork } from '../src/lib/archive'
 
 const root = fileURLToPath(new URL('../public/art-media/', import.meta.url))
 const sites = {
@@ -43,6 +44,15 @@ const fields = new Set([
 const items: Artwork[] = JSON.parse(readFileSync(join(root, 'index.json'), 'utf8'))
 
 describe('公开作品档案', () => {
+  it('补回高清原图或合集重复页时保留已发布的链接', () => {
+    const original = items.find((entry) => entry.id === '1a17408c1cf9de1f4f4a')
+    assert.ok(original?.sources.some((s) => s.site === 'X' && s.key === '304539498048540674'))
+    expect([original?.w, original?.h]).toEqual([890, 580])
+    const shared = items.find((entry) => entry.id === '003311210f42cf6eaec1')
+    assert.ok(shared?.sources.some((s) => s.site === 'Pixiv' && s.key === '55580639'))
+    assert.ok(shared?.sources.some((s) => s.key === '60703531' && s.part === 16))
+  })
+
   it('按图片 ID 去重，合并同图的不同出处', () => {
     expect(items.length).toBeGreaterThan(0)
     expect(new Set(items.map((item) => item.id)).size).toBe(items.length)
@@ -135,8 +145,9 @@ describe('公开作品档案', () => {
           assert.equal(src.url, base + src.key, id)
         }
         if (src.clip) {
-          assert.match(src.clip, /^[a-zA-Z0-9_-]+$/)
+          assert.match(src.clip, /^[a-f0-9]{20}$/)
           assert.ok(src.site === 'X' || src.site === 'Pixiv')
+          assert.ok(src.category === '动图封面' || src.category === '视频')
         }
         if (src.inferred) assert.ok(src.related, id)
         if (src.reference !== undefined) {
@@ -155,6 +166,51 @@ describe('公开作品档案', () => {
           assert.match(src.related, /^https:\/\/x\.com\/_namori_\/status\/\d+$/, id)
         }
       }
+    }
+  })
+
+  it('视频只由本站提供，公开目录中的每个 MP4 都有对应封面与原帖', () => {
+    const dir = join(root, 'v')
+    const videos = new Set<string>()
+    const gifs = new Set<string>()
+    for (const { sources } of items) {
+      for (const src of sources) {
+        if (!src.clip) continue
+        const post = sources.find((s) => s.site === 'X' && s.clip === src.clip)
+        assert.ok(post)
+        if (src.site === 'Pixiv') assert.equal(src.related, post.url)
+        const ids = src.category === '视频' ? videos : gifs
+        ids.add(src.clip)
+      }
+    }
+    expect(videos.size).toBeGreaterThanOrEqual(5)
+    expect(gifs.size).toBeGreaterThanOrEqual(5)
+    const names = [...videos, ...gifs].map((id) => id + '.mp4')
+    expect(readdirSync(dir).sort()).toEqual(names.sort())
+    for (const name of names) {
+      const bytes = readFileSync(join(dir, name))
+      const digest = createHash('sha256').update(bytes).digest('hex').slice(0, 20)
+      assert.equal(name, digest + '.mp4')
+      assert.equal(clipUrl(digest), import.meta.env.BASE_URL + 'art-media/v/' + name)
+      assert.equal(bytes.toString('ascii', 4, 8), 'ftyp')
+      assert.ok(bytes.includes('moov') && bytes.includes('mdat'))
+    }
+    expect(clipUrl('../private')).toBeUndefined()
+    expect(clipUrl('https://video.twimg.com/')).toBeUndefined()
+  })
+
+  it('旧动图及两条 Pixiv 对照仍可通过原卡片地址播放', () => {
+    for (const [id, post, pixiv] of [
+      ['56388ac2ab08cf3d1354', '811044214054060032', '60564156'],
+      ['7de47626266bd73ae17f', '812863852656218113', '60550247'],
+      ['cb4feece69c697f619c3', '1339406825272176646'],
+      ['7d67e8a56f65a7c002bb', '1341031085656838144'],
+    ]) {
+      const sources = items.find((item) => item.id === id)?.sources
+      const clip = sources?.find((src) => src.site === 'X' && src.key === post)?.clip
+      assert.ok(clip)
+      if (pixiv)
+        expect(sources?.find((src) => src.site === 'Pixiv' && src.key === pixiv)?.clip).toBe(clip)
     }
   })
 

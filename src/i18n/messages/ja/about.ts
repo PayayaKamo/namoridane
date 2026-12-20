@@ -3,7 +3,7 @@ import type { AboutMessages } from '../zh/about'
 export const about: AboutMessages = {
   eyebrow: 'About',
   title: 'このサイトについて',
-  lead: 'なもり先生（@namoridane）が Instagram に投稿した絵日記を、日付・キャラクター・タグから探せます。「その他の作品」には、X、Pixiv、note、Threads、旧サイトなどで公開されたイラスト、漫画、写真をまとめました。note のエッセイは日本語の原文と中国語の翻訳を読み比べられます。',
+  lead: 'なもり先生（@namoridane）が Instagram に投稿した絵日記を、日付・キャラクター・タグから探せます。「その他の作品」には、X、Pixiv、note、Threads、旧サイトなどで公開されたイラスト、漫画、写真、動画などをまとめました。note のエッセイは日本語の原文と中国語の翻訳を読み比べられます。',
   findMe: 'リンク',
   links: {
     github: { label: 'GitHub プロフィール', desc: 'アカウントと日々の更新' },

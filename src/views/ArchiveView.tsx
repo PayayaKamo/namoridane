@@ -1,6 +1,7 @@
 import { useCallback, useLayoutEffect, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { containDialogKeys, useModalDialog } from '../components/useModalDialog'
+import { ArchivePlayer } from '../components/ArchivePlayer'
 import { Icon } from '../components/Icon'
 import { Empty } from '../components/Modal'
 import { useI18n, type MessageKey } from '../i18n'
@@ -431,7 +432,7 @@ function Collection({ works, route }: { works: Artwork[]; route: Route }) {
                   width={work.w}
                   height={work.h}
                 />
-                {s.clip && <span className="art-stack">▶ GIF</span>}
+                {s.clip && <span className="art-stack">▶ {t(categoryKey(s.category))}</span>}
                 {s.count && (
                   <span className="art-stack">
                     {s.presentation === 'page' && t('archive.postCapture')}
@@ -637,15 +638,7 @@ function Viewer({
         </div>
         <div className={'art-stage' + (zoom ? ' is-zoomed' : '')} key={work.id}>
           {source.clip ? (
-            <video
-              aria-label={t('archive.play')}
-              controls
-              playsInline
-              loop
-              preload="none"
-              poster={mediaUrl(work, true)}
-              src={'https://video.twimg.com/tweet_video/' + source.clip + '.mp4'}
-            />
+            <ArchivePlayer source={source} poster={mediaUrl(work, true)} />
           ) : (
             <button
               aria-label={t('archive.zoom')}
@@ -662,7 +655,6 @@ function Viewer({
           )}
         </div>
         <div className="art-notes" ref={detail}>
-          {source.clip && <p className="page-sub">{t('archive.play')}</p>}
           <button className="btn btn-soft art-read-here" onClick={onRead}>
             <Icon name="book" size={16} /> {t('archive.readHere')}
           </button>

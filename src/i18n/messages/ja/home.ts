@@ -4,7 +4,7 @@ export const home: HomeMessages = {
   hero: {
     eyebrow: 'なもり  ·  Namori Diary',
     title: 'なもりの絵日記・イラスト・エッセイ',
-    lead: 'なもり先生の Instagram の絵日記 {count} 枚と、X や Pixiv などのイラスト・漫画・写真 {archiveCount} 枚を収録。note のエッセイ {noteCount} 編は日本語と中国語で読めます。',
+    lead: 'なもり先生の Instagram の絵日記 {count} 枚と、X や Pixiv などのイラスト・漫画・写真・動画など {archiveCount} 点を収録。note のエッセイ {noteCount} 編は日本語と中国語で読めます。',
     startReading: 'めくりはじめる',
     openCalendar: 'カレンダーを見る',
   },

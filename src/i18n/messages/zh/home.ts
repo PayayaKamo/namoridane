@@ -3,7 +3,7 @@ export const home = {
   hero: {
     eyebrow: 'なもり  ·  Namori Diary',
     title: '水母绘日记、插画与随笔',
-    lead: '这里收录了なもり（Namori）在 Instagram 发布的 {count} 张绘日记，以及来自 X、Pixiv 等平台的 {archiveCount} 张插画、漫画与照片。还可以读到她在 note 写下的 {noteCount} 篇随笔，日文原文和中文译文可对照阅读。',
+    lead: '这里收录了なもり（Namori）在 Instagram 发布的 {count} 张绘日记，以及来自 X、Pixiv 等平台的 {archiveCount} 件作品，包括插画、漫画、照片和视频。她在 note 写下的 {noteCount} 篇随笔可中日对照阅读。',
     startReading: '开始翻阅',
     openCalendar: '看日历',
   },

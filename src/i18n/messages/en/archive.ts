@@ -1,5 +1,5 @@
 export const archive = {
-  intro: 'Browse illustrations, comics and photos by source. Dates follow posts or historical records. Images shared across sites count once in the total.',
+  intro: 'Browse illustrations, comics, photos and videos by source. Dates follow posts or historical records. Images shared across sites count once in the total.',
   title: 'Other artwork',
   layout: 'View',
   grid: 'Pages',
@@ -52,9 +52,10 @@ export const archive = {
   other: 'Other sources',
   matched: 'Visual match',
   pages: 'Page',
-  play: 'Playback requires a connection to X’s video server.',
+  clipFailed: 'Unable to play this clip. Please try again.',
   categories: {
-    动图封面: 'GIF preview',
+    动图封面: 'GIF',
+    视频: 'Video',
     插画: 'Illustration',
     线稿与创作过程: 'Sketches & process',
     漫画与分镜: 'Comics & storyboards',

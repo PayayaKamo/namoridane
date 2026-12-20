@@ -50,6 +50,8 @@ export const ARCHIVE_PAGE_SIZE = 36
 export const mediaBase = import.meta.env.BASE_URL + 'art-media/'
 export const mediaUrl = (work: Artwork, large = false) =>
   mediaBase + (large ? 'p/' : 't/') + work.id + '.webp'
+export const clipUrl = (id?: string) =>
+  id && /^[a-f0-9]{20}$/.test(id) ? mediaBase + 'v/' + id + '.mp4' : undefined
 
 export const sourceKey = (s: ArchiveSource) => s.site + '/' + s.key
 

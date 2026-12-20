@@ -113,6 +113,20 @@ describe('绘日记翻阅', () => {
 })
 
 describe('其他作品翻阅', () => {
+  it.each(['视频', '动图封面'])('翻阅%s时按需播放，只有动图循环', (category) => {
+    const work = artwork('poster', '2020-12-21')
+    const clip = 'deadbeef987654321abc'
+    Object.assign(work.sources[0], { category, clip })
+    mock.useArchiveWorks.mockReturnValue({ works: [work] })
+    const page = render('/reader/?scope=archive')
+    expect(page).toContain('<video')
+    expect(page).toContain('controls=')
+    expect(page).toContain('preload="none"')
+    expect(page).toContain('art-media/p/poster.webp')
+    expect(page).toContain('art-media/v/' + clip + '.mp4')
+    expect(page).not.toMatch(/autoplay|video\.twimg\.com/i)
+    expect(page.includes('loop=')).toBe(category === '动图封面')
+  })
   it('从档案筛选结果第一张开始，沿用同帖顺序和新旧排序', () => {
     mock.useArchiveWorks.mockReturnValue({ works })
     expect(render('/reader/?scope=archive')).toContain('art-media/p/cover.webp')

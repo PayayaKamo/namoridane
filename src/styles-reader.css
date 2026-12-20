@@ -68,7 +68,8 @@
   user-select: none;
 }
 
-.book-stage img {
+.book-stage img,
+.book-stage video {
   position: absolute;
   inset: 0;
   width: 100%;

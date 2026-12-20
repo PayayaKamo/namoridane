@@ -54,7 +54,10 @@ class NoteReader(HTMLParser):
 
 def clean_title(t):
     # Keep the visible caption, never URLs containing media signatures or tracking parameters.
-    return ' '.join(re.sub(r'https?://\S+', '', t or '').split())[:240]
+    text = re.sub(r'https?://\S+', '', t or '')
+    # Use a wide slash in this kaomoji, keeping path separators out of the manifest.
+    text = text.replace(r"*\('▽')/*", "*＼('▽')／*")
+    return ' '.join(text.split())[:240]
 
 
 def pixiv_details(row):
@@ -74,13 +77,39 @@ def pixiv_details(row):
                 tags=meta.get('search_tags'))
 
 
+def verified_clips(x):
+    # Keep the archive's paths and signed CDN URLs out of the public manifest.
+    posts = {r['id']: r['date'] for r in rows(x/'推文/tweets.jsonl')
+             if r['author_id'] == '96221501' and r.get('has_video')}
+    for video in rows(x/'视频补存/视频索引.jsonl'):
+        if video['status'] != '已核验':
+            continue
+        key = video['id']
+        if (not re.fullmatch(r'\d{1,21}', key) or posts.get(key) != video['date']
+                or video['url'] != 'https://x.com/_namori_/status/' + key
+                or video['kind'] not in ('video', 'animated_gif')):
+            raise ValueError(f'Unexpected clip record for {key}')
+        name = video['date'] + '_' + key
+        files = {
+            f'动图/{name}.mp4': f'缩略图/X动图/{key}.jpg',
+            f'视频补存/{name}.mp4': f'视频补存/封面/{name}.jpg',
+        }
+        path = (x/video['path']).resolve()
+        if (video['path'] not in files or video['poster'] != files[video['path']]
+                or not path.is_relative_to(x.resolve()) or not path.is_file()
+                or path.stat().st_size != video['size']
+                or hashlib.sha256(path.read_bytes()).hexdigest() != video['sha256']):
+            raise ValueError(f'Unexpected clip file for {key}')
+        yield video, dict(path=str(path), sha=video['sha256'])
+
+
 def collect(root):
     items = {}
     sites = Counter()
     x = root / 'X_なもり'
     x_by_path = {}
 
-    def add(folder, filename, source, expected=None):
+    def add(folder, filename, source, expected=None, movie=None):
         image = (folder / filename).resolve()
         if not image.is_relative_to(folder.resolve()) or not image.is_file():
             raise ValueError(filename)
@@ -98,6 +127,9 @@ def collect(root):
         source['title'] = clean_title(source.get('title'))
         public = {k: v for k, v in source.items() if v}
         item = items.setdefault(sha, dict(path=str(image), sha=sha, sources=[]))
+        if movie:
+            if item.setdefault('movie', movie) != movie:
+                raise ValueError(f'Conflicting media for {filename}')
         if public not in item['sources']:
             item['sources'].append(public)
             sites[source['site']] += 1
@@ -116,6 +148,10 @@ def collect(root):
             add(folder, r['path'], source, r['sha256'])
             if site == 'X':
                 x_by_path[r['path']] = r
+                # A visual match can still reference the checked copy predating an upgrade.
+                earlier = r.get('earlier_copy')
+                if earlier and earlier['tweet_id'] == r['tweet_id'] and earlier['index'] == r['index']:
+                    x_by_path[earlier['path']] = r
 
     note = root/'note_なもり'
     reader = NoteReader()
@@ -132,26 +168,19 @@ def collect(root):
 
     external = list(rows(x/'外链图片/records.jsonl'))
     motion = {r['metadata']['video_info']['id']:r for r in external if r['metadata'].get('frame_archive')}
-    for sidecar in sorted((x/'动图').glob('*.json')):
-        v = json.loads(sidecar.read_text('utf8'))
+    for v, movie in verified_clips(x):
         key = v['id']
-        poster = x/'缩略图/X动图'/(key+'.json')
         art = motion.get(key)
-        if not poster.is_file():
-            continue
-        thumb = json.loads(poster.read_text('utf8'))
-        match = re.fullmatch(r'https://video\.twimg\.com/tweet_video/([A-Za-z0-9_-]+)\.mp4', v['source'])
-        if not match or v['url'] != thumb['url']:
-            raise ValueError(key)
-        filename=poster.with_suffix('.jpg').relative_to(x)
-        add(x, filename, dict(site='X', key=key, date=v['date'][:10], url=v['url'], category='动图封面',
-                              title=(art or {}).get('title') or v['text'], clip=match[1]), thumb['sha256'])
+        category = '动图封面' if v['kind'] == 'animated_gif' else '视频'
+        clip = movie['sha'][:20]
+        add(x, v['poster'], dict(site='X', key=key, date=v['date'], url=v['url'], category=category,
+                                 title=(art or {}).get('title') or v['text'], clip=clip),
+            v['poster_sha256'], movie)
         if art:
-            add(x, filename, dict(site='Pixiv', key=art['key'], date=art['date'],
-                                  basis=None if art['date_basis']=='投稿时间' else 'index', url=art['url'],
-                                  **pixiv_details(art),
-                                  title=art['title'],category='动图封面',clip=match[1],
-                                  inferred=True, related=v['url']),thumb['sha256'])
+            add(x, v['poster'], dict(site='Pixiv', key=art['key'], date=art['date'],
+                                     basis=None if art['date_basis']=='投稿时间' else 'index', url=art['url'],
+                                     **pixiv_details(art), title=art['title'], category=category,
+                                     clip=clip, inferred=True, related=v['url']), v['poster_sha256'])
     twitpic = {r['key']: r for r in external if r['platform'] == 'Twitpic'
                and r.get('path') and r['association'] != '他人作品'}
     for r in external:

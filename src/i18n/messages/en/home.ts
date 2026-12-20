@@ -4,7 +4,7 @@ export const home: HomeMessages = {
   hero: {
     eyebrow: 'なもり  ·  Namori Diary',
     title: 'Namori’s diary, artwork and essays',
-    lead: 'Browse {count} illustrated diary pages from Instagram and {archiveCount} illustrations, comics and photos from X, Pixiv and more. Read Namori’s {noteCount} essays from note in Japanese with Chinese translations.',
+    lead: 'Browse {count} illustrated diary pages from Instagram and {archiveCount} illustrations, comics, photos and videos from X, Pixiv and more. Read Namori’s {noteCount} essays from note in Japanese with Chinese translations.',
     startReading: 'Start browsing',
     openCalendar: 'View calendar',
   },

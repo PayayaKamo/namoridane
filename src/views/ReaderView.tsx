@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { navigate, type Route } from '../lib/router'
 import { useStore } from '../state/store'
 import { Icon } from '../components/Icon'
+import { ArchivePlayer } from '../components/ArchivePlayer'
 import { formatFullDate, weekdayLabel } from '../lib/dates'
 import { IS_PUBLIC } from '../lib/appMode'
 import { useI18n, type MessageKey } from '../i18n'
@@ -11,6 +12,7 @@ import {
   mediaUrl,
   prepareWorks,
   useArchiveWorks,
+  type ArchiveSource,
 } from '../lib/archive'
 import {
   archiveReturnPath,
@@ -202,6 +204,7 @@ function ArchiveReader({ query }: { query: URLSearchParams }) {
   const subtitle = [
     sourceName,
     source.date || t('archive.unknown'),
+    source.clip && source.title && t(('archive.categories.' + source.category) as MessageKey),
     source.basis && t(('archive.' + source.basis) as MessageKey),
     source.presentation === 'page' && t('archive.postCapture'),
     source.presentation === 'sequence' && t('archive.sourceOrder'),
@@ -219,6 +222,7 @@ function ArchiveReader({ query }: { query: URLSearchParams }) {
       total={rows.length}
       move={(n) => navigate(readerPath('archive', rows[n].work.id, query), true)}
       src={mediaUrl(work, true)}
+      video={source.clip ? source : undefined}
       preload={next && mediaUrl(next.work, true)}
       alt={`${title} · ${subtitle}`}
       title={title}
@@ -235,6 +239,7 @@ interface PageProps {
   total: number
   move: (position: number) => void
   src: string
+  video?: ArchiveSource
   preload?: string
   alt: string
   title: string
@@ -251,6 +256,7 @@ function Pages({
   total,
   move,
   src,
+  video,
   preload,
   alt,
   title,
@@ -277,7 +283,8 @@ function Pages({
     const onKey = (e: KeyboardEvent) => {
       if (e.defaultPrevented || e.altKey || e.metaKey || e.ctrlKey || e.shiftKey) return
       const target = e.target as HTMLElement | null
-      if (target?.isContentEditable || target?.closest?.('input, textarea, select, dialog')) return
+      if (target?.isContentEditable || target?.closest?.('input, textarea, select, dialog, video'))
+        return
       if (document.querySelector('dialog[open], [aria-modal="true"]')) return
       if (e.key.toLowerCase() === 'f' && !e.repeat) onFavorite?.()
       if (e.key.toLowerCase() === 'r' && !e.repeat) {
@@ -300,7 +307,7 @@ function Pages({
         className="book-stage"
         onTouchStart={(e) => {
           const p = e.touches[0]
-          touch.current = e.touches.length === 1 ? { x: p.clientX, y: p.clientY } : null
+          touch.current = !video && e.touches.length === 1 ? { x: p.clientX, y: p.clientY } : null
         }}
         onTouchCancel={() => {
           touch.current = null
@@ -313,7 +320,11 @@ function Pages({
           go(index + swipeStep(p.clientX - start.x, p.clientY - start.y))
         }}
       >
-        <PageImage key={src} src={src} alt={alt} />
+        {video ? (
+          <ArchivePlayer key={video.clip} source={video} poster={src} />
+        ) : (
+          <PageImage key={src} src={src} alt={alt} />
+        )}
       </div>
       <div className="book-caption">
         <div className="book-meta" aria-live="polite" aria-atomic="true">

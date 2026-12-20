@@ -2,7 +2,7 @@
 export const about = {
   eyebrow: 'About',
   title: '关于本站',
-  lead: '这里收录了なもり（@namoridane）在 Instagram 发布的手绘日记，可以按日期、角色和标签查找。其他作品档案还整理了来自 X、Pixiv、note、Threads 和旧个人站等处的插画、漫画与照片。还可以对照日文原文和中文译文阅读她在 note 发表的随笔。',
+  lead: '这里收录了なもり（@namoridane）在 Instagram 发布的手绘日记，可以按日期、角色和标签查找。其他作品档案还整理了来自 X、Pixiv、note、Threads 和旧个人站等处的插画、漫画、照片和视频。还可以对照日文原文和中文译文阅读她在 note 发表的随笔。',
   findMe: '找到我',
   links: {
     github: { label: 'GitHub 主页', desc: '账号主页与日常更新' },

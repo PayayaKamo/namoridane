@@ -1,5 +1,5 @@
 /**
- * One-time offline importer. Only the WebP renditions and public manifest are versioned.
+ * Offline importer. Only WebP renditions, verified MP4s and the public manifest are versioned.
  * The Pages build does not depend on Python, sibling folders or a network connection.
  */
 import fs from 'node:fs/promises'
@@ -11,7 +11,12 @@ import sharp from 'sharp'
 const root = fileURLToPath(new URL('../', import.meta.url))
 const out = path.join(root, 'public', 'art-media')
 const source = JSON.parse(await fs.readFile(path.join(root, '.cache/artwork-sources.json'), 'utf8'))
+// Keep links to X post 304539498048540674 working after recovering its larger original.
+const preservedArtworkIds = new Map([
+  ['6dcaee7cc15c589140b7fe78fdbca40a16023ad1f02694b489d28af0f98415b8', '1a17408c1cf9de1f4f4a'],
+])
 const ids = new Set()
+const clips = new Map()
 const records = []
 const hosts = new Set([
   'x.com',
@@ -22,12 +27,26 @@ const hosts = new Set([
   'drawtwit.com',
   'www.geocities.jp',
 ])
-for (const { sha, sources } of source) {
-  const id = sha.slice(0, 20)
+for (const { sha, sources, movie } of source) {
+  const id = preservedArtworkIds.get(sha) ?? sha.slice(0, 20)
   if (!/^[0-9a-f]{20}$/.test(id) || ids.has(id) || !sources.length)
     throw new Error('Unexpected artwork ID ' + id)
   ids.add(id)
+  if (movie && !sources.some((s) => s.site === 'X' && s.clip))
+    throw new Error('Missing original video post for ' + id)
   for (const src of sources) {
+    if (src.clip !== undefined) {
+      if (
+        !movie ||
+        !/^[a-f0-9]{64}$/.test(movie.sha) ||
+        src.clip !== movie.sha.slice(0, 20) ||
+        !['X', 'Pixiv'].includes(src.site) ||
+        !['动图封面', '视频'].includes(src.category) ||
+        (clips.has(src.clip) && clips.get(src.clip).sha !== movie.sha)
+      )
+        throw new Error('Unexpected clip for ' + id)
+      clips.set(src.clip, movie)
+    }
     if (src.reference) {
       const { hostname, pathname, protocol, port, username, password, search, hash } = new URL(
         src.reference,
@@ -65,7 +84,16 @@ for (const { sha, sources } of source) {
   }
   records.push({ id, sources })
 }
-for (const folder of ['t', 'p']) await fs.mkdir(path.join(out, folder), { recursive: true })
+for (const folder of ['t', 'p', 'v']) await fs.mkdir(path.join(out, folder), { recursive: true })
+for (const [clip, movie] of clips) {
+  const data = await fs.readFile(movie.path)
+  if (
+    data.toString('ascii', 4, 8) !== 'ftyp' ||
+    createHash('sha256').update(data).digest('hex') !== movie.sha
+  )
+    throw new Error('Invalid MP4 for ' + clip)
+  await fs.writeFile(path.join(out, 'v', clip + '.mp4'), data)
+}
 const steps = [
   ['t', 360, 76],
   ['p', 1120, 82],
@@ -86,6 +114,7 @@ async function worker() {
     const old = existing.get(id)
     if (
       old &&
+      (!preservedArtworkIds.has(source[n].sha) || (old.w === 890 && old.h === 580)) &&
       !process.argv.includes('--force') &&
       (
         await Promise.all(
@@ -125,10 +154,20 @@ for (const record of records) {
   const preview = await fs.readFile(path.join(out, 'p', record.id + '.webp'))
   const digest = createHash('sha256').update(preview).digest('hex')
   const present = unique.get(digest)
-  if (present) {
+  if (!present) {
+    unique.set(digest, record)
+    continue
+  }
+  // A newly recovered collection page can precede the original standalone post.
+  // Prefer the previously published ID so saved URLs and reader bookmarks survive.
+  if (existing.has(record.id) && !existing.has(present.id)) {
+    record.sources.push(...present.sources)
+    ids.delete(present.id)
+    unique.set(digest, record)
+  } else {
     present.sources.push(...record.sources)
     ids.delete(record.id)
-  } else unique.set(digest, record)
+  }
 }
 const archive = [...unique.values()]
 await fs.writeFile(path.join(out, 'index.json'), JSON.stringify(archive) + '\n')
@@ -145,5 +184,9 @@ for (const old of [...previous, ...records]) {
   if (!ids.has(old.id) && /^[a-f0-9]{20}$/.test(old.id)) {
     for (const [level] of steps)
       await fs.rm(path.join(out, level, old.id + '.webp'), { force: true })
+  }
+  for (const { clip } of old.sources) {
+    if (clip && /^[a-f0-9]{20}$/.test(clip) && !clips.has(clip))
+      await fs.rm(path.join(out, 'v', clip + '.mp4'), { force: true })
   }
 }

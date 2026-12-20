@@ -343,7 +343,7 @@
   place-items: safe center;
   background: var(--bg-deep);
 }
-.art-stage button {
+.art-stage > button {
   padding: 0;
   background: none;
   border: none;
