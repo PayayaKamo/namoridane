@@ -10,6 +10,7 @@ export const about: AboutMessages = {
     repository: { label: 'サイトのリポジトリ', desc: 'このサイトのソースとデータ処理' },
     xiaohongshu: { label: '小红书 · @PayaYa', desc: '絵日記のアーカイブと素材共有' },
     xiaohongshuAlt: { label: '小红书 · @PayayaKamo', desc: 'Web 制作・テック・イラスト' },
+    annualReport: { label: 'PayaYa 2026 年間レポート', desc: 'レポートのソースコードと絵日記の振り返り' },
     wechat: {
       label: 'WeChat 公式アカウント · @PayapayaYa',
       desc: '更新のお知らせと制作の裏側',

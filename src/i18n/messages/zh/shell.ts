@@ -187,6 +187,7 @@ export const shell = {
   footer: {
     githubProfile: 'GitHub 主页',
     repository: '站点仓库',
+    annualReport: '2026 年报',
     xiaohongshu: '小红书 · @PayaYa',
     xiaohongshuAlt: '小红书 · @PayayaKamo',
   },

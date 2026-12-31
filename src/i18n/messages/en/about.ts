@@ -10,6 +10,7 @@ export const about: AboutMessages = {
     repository: { label: 'Site repository', desc: 'Source code and data pipeline' },
     xiaohongshu: { label: 'Xiaohongshu · @PayaYa', desc: 'Diary archive and shared resources' },
     xiaohongshuAlt: { label: 'Xiaohongshu · @PayayaKamo', desc: 'Web development, tech and illustration' },
+    annualReport: { label: 'PayaYa 2026 Annual Report', desc: 'Report source code and diary highlights' },
     wechat: {
       label: 'WeChat official account · @PayapayaYa',
       desc: 'Update notices and behind-the-scenes notes',

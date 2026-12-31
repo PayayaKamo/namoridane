@@ -189,6 +189,7 @@ export const shell: ShellMessages = {
   footer: {
     githubProfile: 'GitHub profile',
     repository: 'Repository',
+    annualReport: '2026 Yearbook',
     xiaohongshu: 'Xiaohongshu · @PayaYa',
     xiaohongshuAlt: 'Xiaohongshu · @PayayaKamo',
   },

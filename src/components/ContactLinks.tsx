@@ -29,6 +29,12 @@ export const CONTACT_LINKS = [
     icon: 'spark',
     href: 'https://xhslink.cn/o/22fet2ONRIv',
   },
+  {
+    id: 'annualReport',
+    footerKey: 'annualReport',
+    icon: 'chart',
+    href: 'https://github.com/PayayaKamo/PayaYa-2026',
+  },
 ] as const
 
 const QR_URL = `${import.meta.env.BASE_URL}wechat-qr.webp`

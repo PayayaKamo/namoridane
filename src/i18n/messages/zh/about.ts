@@ -9,6 +9,7 @@ export const about = {
     repository: { label: '站点仓库', desc: '本站源码与数据管线' },
     xiaohongshu: { label: '小红书 · @PayaYa', desc: '绘日记归档与资源分享' },
     xiaohongshuAlt: { label: '小红书 · @PayayaKamo', desc: '网站开发、科技与绘画' },
+    annualReport: { label: 'PayaYa 2026 年度报告', desc: '年报源码与绘日记报告' },
     wechat: {
       label: '微信公众号 · @PayapayaYa',
       desc: '更新提醒与幕后记录',
